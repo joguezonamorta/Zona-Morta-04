@@ -4742,4 +4742,147 @@ fab();watch(URL,got);watch(SURL,gotS);
 })();
 </script>
 
+<!-- ===== PIX DO JOGO: mandar dinheiro do jogo para amigos ===== -->
+<style>
+.pxW{position:fixed;inset:0;margin:0;border:0;padding:14px;width:auto;height:auto;max-height:none;overflow:auto;background:#000c;color:#fff;font-family:Arial,sans-serif;touch-action:pan-y}
+.pxW:popover-open,.pxW.fb{display:flex;align-items:center;justify-content:center}
+.pxW.fb{z-index:2147483000}
+.pxC{width:min(420px,96vw);max-height:94vh;overflow:auto;padding:16px;border-radius:18px;background:linear-gradient(180deg,#0d2220,#0a1614);border:1px solid #32bcad88;box-shadow:0 18px 60px #000;touch-action:pan-y}
+.pxH{display:flex;align-items:center;justify-content:space-between;font-size:22px;font-weight:900;letter-spacing:.5px}
+.pxH b{color:#32bcad}
+.pxX{width:34px;height:34px;border-radius:50%;border:1px solid #32bcad66;background:#10302c;color:#fff;font-size:15px}
+.pxBal{margin:10px 0 8px;padding:10px 12px;border-radius:12px;background:#0b1a18;border:1px solid #32bcad44;font-size:12px;color:#9fd8d0}
+.pxBal strong{display:block;font-size:24px;color:#fff;margin-top:2px}
+.pxKey{display:flex;align-items:center;gap:8px;margin:8px 0;padding:10px;border-radius:12px;background:#10302c;border:1px dashed #32bcad99}
+.pxKey>div{flex:1;min-width:0}.pxKey small{display:block;font-size:10px;color:#9fd8d0;letter-spacing:1px}
+.pxKey code{display:block;font:900 19px monospace;letter-spacing:2px;color:#7ff0e0}
+.pxKey button{width:40px;height:40px;border-radius:10px;border:1px solid #32bcad77;background:#0b1a18;color:#fff;font-size:17px}
+.pxTabs{display:flex;gap:6px;margin:10px 0}
+.pxTabs button{flex:1;padding:9px 4px;border-radius:9px;border:1px solid #32bcad55;background:#0b1a18;color:#d6f3ee;font-weight:800;font-size:13px}
+.pxTabs button.on{background:#1e7f74;border-color:#7ff0e0}
+.pxC label{display:block;margin:10px 0 4px;font-size:11px;letter-spacing:1px;color:#9fd8d0;font-weight:800;text-transform:uppercase}
+.pxC input{display:block;width:100%;padding:12px;border-radius:10px;border:1px solid #32bcad66;background:#08141a;color:#fff;font:700 16px Arial,sans-serif;box-sizing:border-box;user-select:text;-webkit-user-select:text}
+.pxChips{display:flex;gap:6px;margin:8px 0}
+.pxChips button{flex:1;padding:8px 2px;border-radius:8px;border:1px solid #32bcad55;background:#0b1a18;color:#fff;font-size:12px;font-weight:800}
+.pxGo{display:block;width:100%;padding:14px;margin:10px 0 4px;border-radius:12px;border:1px solid #7ff0e0;background:linear-gradient(90deg,#1e7f74,#32bcad);color:#04201c;font-weight:900;font-size:15px}
+.pxGo.sec{background:#12302c;color:#d6f3ee;border-color:#32bcad66;font-size:13px}
+.pxInfo{font-size:11px;color:#8fb8b2;line-height:1.4;margin-top:8px}
+.pxMsg{min-height:18px;margin-top:8px;font-size:12px;text-align:center;color:#7ff0a0}.pxMsg.er{color:#ff9a8a}
+.pxBox{margin:12px 0;padding:14px;border-radius:14px;background:#0b1a18;border:1px solid #32bcad55;text-align:center}
+.pxBox .v{font-size:30px;font-weight:900;color:#7ff0e0}.pxBox .n{font-size:16px;font-weight:800;margin:4px 0}.pxBox small{color:#9fd8d0}
+.pxOk{font-size:44px;line-height:1}
+.pxRow{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #ffffff14;font-size:13px}
+.pxRow i{font-style:normal;font-size:20px}.pxRow div{flex:1;min-width:0}.pxRow small{display:block;color:#8fb8b2;font-size:10px}
+.pxRow b.in{color:#7ff0a0}.pxRow b.out{color:#ff9a8a}
+</style>
+<script>
+(function(){
+'use strict';
+const DB='https://zonapayments-default-rtdb.firebaseio.com',MIN=10,MAX=20000,DAY=50000,CD=8000;
+const Zm=()=>window.__ZM,S=()=>Zm()&&Zm().save;
+const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const POP=typeof HTMLElement!=='undefined'&&!!HTMLElement.prototype.showPopover;
+const fmt=n=>'$'+Math.floor(+n||0).toLocaleString('pt-BR');
+const dash=k=>k.slice(0,2)+'-'+k.slice(2);
+const norm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const okKey=k=>/^ZM[A-HJ-NP-Z2-9]{6}$/.test(k);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=t=>{try{Zm().show(t)}catch(e){}};
+const snd=()=>{try{Zm().sfx(520,.5,'sine',.12,1040)}catch(e){}};
+const today=()=>new Date().toDateString();
+
+// ---------- identidade ----------
+function myKey(){const s=S();if(!s)return'';
+ if(!okKey(s.pixKey)){let k='ZM';const a=new Uint8Array(6);crypto.getRandomValues(a);for(const x of a)k+=AL[x%AL.length];s.pixKey=k;Zm().persist()}
+ return s.pixKey}
+function safeNm(n){n=String(n||'').replace(/[^\p{L}\p{N}_ .\-]/gu,'').trim().slice(0,14);
+ try{n=Zm().chatFilter(n)}catch(e){}
+ n=String(n||'').trim();
+ if(!n||(window.__nkRes&&window.__nkRes(n)))return'Jogador';   // ninguém se passa pelo ADM
+ return n}
+const myNick=()=>safeNm((S()&&S().nick)||'Sobrevivente');
+async function reg(){try{const k=myKey();if(k)await fetch(DB+'/pix/keys/'+k+'.json',{method:'PUT',body:JSON.stringify({n:myNick(),t:{'.sv':'timestamp'}})})}catch(e){}}
+async function lookup(k){const r=await fetch(DB+'/pix/keys/'+k+'.json',{cache:'no-store'});if(!r.ok)throw new Error('http');const j=await r.json();return j&&j.n?safeNm(j.n):null}
+function addH(h){const s=S();s.pixH=Array.isArray(s.pixH)?s.pixH:[];s.pixH.unshift(h);s.pixH.length=Math.min(s.pixH.length,25)}
+const dayUsed=()=>{const s=S();return s.pixDay&&s.pixDay.d===today()?(+s.pixDay.v||0):0};
+
+// ---------- recebimento ----------
+let pb=false,again=false;
+async function pull(){if(pb){again=true;return}pb=true;
+ try{const s=S(),k=myKey();if(!s||!k)return;
+  const u=id=>DB+'/pix/inbox/'+k+'/'+id+'.json';
+  const r=await fetch(DB+'/pix/inbox/'+k+'.json',{cache:'no-store'});if(!r.ok)return;
+  const o=await r.json();if(!o||typeof o!=='object')return;
+  s.pixDone=Array.isArray(s.pixDone)?s.pixDone:[];
+  for(const id of Object.keys(o)){const t=o[id],v=t&&Number.isInteger(t.v)?t.v:0;
+   if(!(v>=MIN&&v<=MAX)||s.pixDone.includes(id)){fetch(u(id),{method:'DELETE'}).catch(()=>{});continue}
+   s.pixDone.push(id);if(s.pixDone.length>150)s.pixDone.shift();       // marca ANTES de creditar
+   s.coins=(+s.coins||0)+v;const nm=safeNm(t.f);
+   addH({d:'in',n:nm,k:norm(t.k).slice(0,8),v,t:Date.now(),id});
+   Zm().persist();try{Zm().updateXpHud()}catch(e){}
+   toast('💸 PIX recebido: '+fmt(v)+' de '+nm);snd();
+   try{await fetch(u(id),{method:'DELETE'})}catch(e){}
+   if(pn&&pn.matches&&pn.matches(':popover-open')||(pn&&!POP))render()}
+ }catch(e){}finally{pb=false;if(again){again=false;pull()}}}
+function listen(){const k=myKey();if(!k)return;let es=null;
+ try{es=new EventSource(DB+'/pix/inbox/'+k+'.json');es.addEventListener('put',()=>pull())}catch(e){}
+ setInterval(()=>{if(!es||es.readyState!==1)pull()},10000);pull()}
+
+// ---------- painel ----------
+let pn=null,tb='send',step=0,fk='',fv='',info=null,sending=false,cdUntil=0;
+function mk(){const d=document.createElement('div');d.className='pxW'+(POP?'':' fb');if(POP)d.setAttribute('popover','manual');document.body.appendChild(d);
+ d.addEventListener('click',e=>{if(e.target===d)closeP()});return d}
+function openP(){const s=S();if(!s){return}if(!pn)pn=mk();reg();render();if(POP){try{pn.showPopover()}catch(e){pn.classList.add('fb')}}}
+function closeP(){if(POP&&pn){try{pn.hidePopover()}catch(e){}}else if(pn)pn.remove(),pn=null}
+function msg(t,er){const m=pn&&pn.querySelector('#pxM');if(m){m.textContent=t;m.className='pxMsg'+(er?' er':'')}}
+function copy(t){const fb=()=>{try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();msg('Chave copiada!')}catch(e){msg('Copie manualmente: '+t,1)}};
+ try{navigator.clipboard.writeText(t).then(()=>msg('Chave copiada!'),fb)}catch(e){fb()}}
+function render(){if(!pn)return;const s=S(),k=myKey();
+ let h='<div class="pxC"><div class="pxH"><span><b>PIX</b> 💸</span><button class="pxX" id="pxX">✕</button></div>'
+ +'<div class="pxBal">Seu saldo<strong>'+fmt(s.coins)+'</strong></div>'
+ +'<div class="pxKey"><div><small>SUA CHAVE PIX</small><code>'+dash(k)+'</code></div><button id="pxCp" title="Copiar">📋</button>'+(navigator.share?'<button id="pxSh" title="Compartilhar">📤</button>':'')+'</div>'
+ +'<div class="pxTabs"><button data-t="send">💸 Enviar</button><button data-t="hist">🧾 Extrato</button></div>';
+ if(tb==='hist'){const H=Array.isArray(s.pixH)?s.pixH:[];
+  h+=H.length?H.map(x=>{const d=new Date(x.t),p=n=>String(n).padStart(2,'0');return '<div class="pxRow"><i>'+(x.d==='in'?'⬇️':'⬆️')+'</i><div>'+(x.d==='in'?'Recebido de ':'Enviado para ')+'<b>'+esc(x.n)+'</b><small>'+p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes())+(x.id?' • #'+esc(String(x.id).slice(-6).toUpperCase()):'')+'</small></div><b class="'+x.d+'">'+(x.d==='in'?'+':'−')+fmt(x.v)+'</b></div>'}).join(''):'<div class="pxInfo" style="text-align:center;padding:18px 0">Nenhum PIX ainda.</div>'}
+ else if(step===1&&info){h+='<div class="pxBox"><small>Você vai enviar</small><div class="v">'+fmt(info.v)+'</div><small>para</small><div class="n">'+esc(info.nm)+'</div><small>'+dash(info.k)+'</small></div><div class="pxInfo" style="text-align:center">Saldo depois do PIX: '+fmt(s.coins-info.v)+'</div><button class="pxGo" id="pxYes">✅ CONFIRMAR PIX</button><button class="pxGo sec" id="pxNo">Voltar</button>'}
+ else if(step===2&&info){h+='<div class="pxBox"><div class="pxOk">✅</div><div class="n">PIX enviado!</div><div class="v">'+fmt(info.v)+'</div><small>para '+esc(info.nm)+'</small><br><small>Comprovante #'+esc(String(info.id).slice(-6).toUpperCase())+'</small></div><button class="pxGo" id="pxNew">Novo PIX</button>'}
+ else{h+='<label>Chave do amigo</label><input id="pxK" placeholder="ZM-AB23CD" autocapitalize="characters" autocomplete="off" maxlength="12" value="'+esc(fk)+'"><label>Valor</label><input id="pxV" inputmode="numeric" placeholder="$ 0" maxlength="6" value="'+esc(fv)+'"><div class="pxChips">'+[100,500,1000,5000].map(n=>'<button data-v="'+n+'">'+fmt(n)+'</button>').join('')+'</div><button class="pxGo" id="pxGo">CONTINUAR</button><div class="pxInfo">Mínimo '+fmt(MIN)+' • máximo '+fmt(MAX)+' por PIX • limite de '+fmt(DAY)+' por dia (hoje você já enviou '+fmt(dayUsed())+'). Peça a chave PIX do seu amigo e confira o nome antes de confirmar.</div>'}
+ h+='<div class="pxMsg" id="pxM"></div></div>';pn.innerHTML=h;
+ const $=q=>pn.querySelector(q);
+ $('#pxX').onclick=closeP;$('#pxCp').onclick=()=>copy(dash(k));
+ const sh=$('#pxSh');if(sh)sh.onclick=()=>{try{navigator.share({text:'Me manda um PIX no Zona Morta! Minha chave: '+dash(k)})}catch(e){}};
+ pn.querySelectorAll('.pxTabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===tb);b.onclick=()=>{tb=b.dataset.t;if(tb==='send'&&step===2)step=0;render()}});
+ if(tb==='send'){
+  if(step===0){const K=$('#pxK'),V=$('#pxV');K.oninput=()=>{fk=norm(K.value).slice(0,8);K.value=fk.length>2?dash(fk):fk};V.oninput=()=>{fv=V.value.replace(/\D/g,'').slice(0,6);V.value=fv};
+   pn.querySelectorAll('.pxChips button').forEach(b=>b.onclick=()=>{fv=b.dataset.v;V.value=fv});$('#pxGo').onclick=cont}
+  if(step===1){$('#pxYes').onclick=doSend;$('#pxNo').onclick=()=>{step=0;render()}}
+  if(step===2)$('#pxNew').onclick=()=>{step=0;fk='';fv='';info=null;render()}}}
+async function cont(){const s=S(),k=norm(fk),v=Math.floor(+fv||0);
+ if(!okKey(k))return msg('Chave inválida. Exemplo: ZM-AB23CD',1);
+ if(k===myKey())return msg('Você não pode mandar PIX para si mesmo.',1);
+ if(v<MIN)return msg('Valor mínimo: '+fmt(MIN),1);
+ if(v>MAX)return msg('Máximo por PIX: '+fmt(MAX),1);
+ if(v>Math.floor(s.coins))return msg('Saldo insuficiente.',1);
+ if(dayUsed()+v>DAY)return msg('Limite diário: restam '+fmt(DAY-dayUsed())+'.',1);
+ if(Date.now()<cdUntil)return msg('Aguarde alguns segundos para o próximo PIX.',1);
+ msg('Procurando chave...');
+ try{const nm=await lookup(k);if(!nm)return msg('Chave não encontrada. Confira com seu amigo.',1);info={k,v,nm};step=1;render()}
+ catch(e){msg('Sem conexão com o servidor.',1)}}
+async function doSend(){if(sending||!info)return;const s=S(),{k,v,nm}=info;
+ if(v>Math.floor(s.coins)){step=0;render();return msg('Saldo insuficiente.',1)}
+ sending=true;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),used=dayUsed();
+ s.coins-=v;s.pixDay={d:today(),v:used+v};Zm().persist();try{Zm().updateXpHud()}catch(e){}   // desconta ANTES
+ try{const r=await fetch(DB+'/pix/inbox/'+k+'/'+id+'.json',{method:'PUT',body:JSON.stringify({f:myNick(),k:myKey(),v,t:{'.sv':'timestamp'}})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  addH({d:'out',n:nm,k,v,t:Date.now(),id});Zm().persist();cdUntil=Date.now()+CD;info.id=id;step=2;sending=false;snd();render()}
+ catch(e){s.coins+=v;s.pixDay={d:today(),v:used};Zm().persist();try{Zm().updateXpHud()}catch(x){}sending=false;step=0;render();msg('Falha ao enviar ('+(e.message||e)+'). Seu dinheiro foi devolvido.',1)}}
+
+// ---------- botão no menu do lobby ----------
+function nav(){const n=document.getElementById('lobbyNav');if(!n||n.querySelector('#pixBtn'))return !!n;
+ const b=document.createElement('button');b.id='pixBtn';b.innerHTML='<span>💸</span>PIX';b.addEventListener('click',openP);n.insertBefore(b,n.lastElementChild);return true}
+if(!nav()){const t=setInterval(()=>{if(nav())clearInterval(t)},500)}
+if(S()){myKey();setTimeout(reg,1500);listen()}
+})();
+</script>
+
 </body></html>
