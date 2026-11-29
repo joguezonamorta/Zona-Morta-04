@@ -3108,7 +3108,7 @@ const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);spTick(dt);netTick(dt);wvTick(dt);odTick(dt);pvpTick(dt);arTick(performance.now()/1000);if(gameOver||inLobby||inHome){ctrlT=0;stunT=0}ctrlFx.style.opacity=ctrlT>0?1:0;if(ctrlT>0){const c=Math.ceil(ctrlT);if(c!==lastCt){lastCt=c;show('CONTROLADO! '+c+'s')}}if(riding&&(inLobby||inHome||gameOver))setRiding(false);if(flashOn&&(inLobby||inHome)){flashOn=false;updFlashBtn()}
  if(!gameOver&&!inLobby&&!bagOpen&&started&&!editUI&&wavePhase!=='choosing'&&wavePhase!=='won'&&settingsMenu.style.display!=='flex'&&mainMenu.style.display!=='flex'){
   updateInfectedSpawns(dt);updateWaves(dt);save.st.time=(save.st.time||0)+dt;matchT+=dt;
-  yaw+=((keys.l?1:0)-(keys.r?1:0))*2.2*sensM()*dt;const T=performance.now()/1000;let speed=4.2;let forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+  yaw+=((keys.l?1:0)-(keys.r?1:0))*2.2*sensM()*dt;const T=performance.now()/1000;let speed=4.2*((window.__ZMfly&&window.__ZMfly.on)?1.8:1);let forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
   let v=forward.multiplyScalar(-move.y).add(right.multiplyScalar(move.x));if(v.length()>1)v.normalize();
   if(ctrlT>0){ctrlT-=dt;running=false;if(riding)setRiding(false);let m=null,md=1e9;infected.forEach(e=>{if(!e.dead&&e.type==='mind'){const dd=e.g.position.distanceTo(player.position);if(dd<md){md=dd;m=e}}});v=new THREE.Vector3();if(m&&md>1.8)v.set(m.g.position.x-player.position.x,0,m.g.position.z-player.position.z).normalize().multiplyScalar(.7);if(ctrlT<=0)show('Você recuperou o controle!')}
   else if(stunT>0||NET.down||NET.ps){stunT-=dt;v=new THREE.Vector3()}
@@ -3122,7 +3122,7 @@ function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta
   collide(player.position,.45);if(v.length()>.05){player.rotation.y=Math.atan2(v.x,v.z);kFace=v.clone().setY(0).normalize()}
   if(viewMode===1&&cameraMode!=='top'){player.rotation.y=yaw+Math.PI;kFace=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw))}
   const sw=v.length()>.05?Math.sin(T*(spr||riding?13:9))*.8:0;pl.legL.rotation.x=sw;pl.legR.rotation.x=-sw;pl.armL.rotation.x=-sw*.7;pl.armR.rotation.x=-.6;stepT-=dt;if(v.length()>.05&&stepT<=0&&grounded){if(riding){sfx(60,.09,'sawtooth',.04,40);stepT=.14}else{sfx(90,.07,'triangle',.05,50);stepT=spr?.22:.34}}player.children[0].position.y=1.05+Math.abs(sw)*.04;if(riding){pl.legL.rotation.x=pl.legR.rotation.x=-.9;pl.armL.rotation.x=pl.armR.rotation.x=-1.15;const sp=mv?speed*dt/.36:0;VEHS[curV].w.forEach(w=>w.rotation.x+=sp)}if(viewMode===1&&cameraMode!=='top')pl.armR.rotation.x=-1.4;lpose(v.length()>.05?1:0);
-  {const gy=terrH(player.position.x,player.position.z);jumpV-=14*(window.__ZMg||1)*dt;player.position.y+=jumpV*dt;if(player.position.y<=gy+(grounded?.3:0)){player.position.y=gy;jumpV=0;grounded=true}}
+  {const gy=terrH(player.position.x,player.position.z),F=window.__ZMfly;if(F&&F.on&&!riding){jumpV=0;grounded=false;player.position.y=Math.min(300,Math.max(gy,player.position.y+F.v*F.s*dt))}else{jumpV-=14*(window.__ZMg||1)*dt;player.position.y+=jumpV*dt;if(player.position.y<=gy+(grounded?.3:0)){player.position.y=gy;jumpV=0;grounded=true}}}
   if(riding&&mv)infected.forEach(i=>{if(i.dead)return;i.rt=(i.rt||0)-dt;if(i.rt<=0&&i.g.position.distanceTo(player.position)<VEHS[curV].r+.6*i.g.scale.x){i.rt=.5;hurtInfected(i,VEHS[curV].dm+save.dmg*4)}});
   uiTick(dt);if(dojoOn)dojoTick(dt,T);infected.forEach(i=>{netRestore();if(i.dead)return;if(i.dummy){dummyUpd(i,dt,T);return}i.barGroup.quaternion.copy(camera.quaternion);if(i.flash>0){i.flash-=dt;if(i.flash<=0)i.g.children[0].material.emissive.setHex(0)}const w=Math.sin(T*6+i.g.id)*(i.stun>0?.1:.6);i.lL.rotation.x=w;i.lR.rotation.x=-w;i.aL.rotation.x=-1.4+Math.sin(T*3+i.g.id)*.15;i.aR.rotation.x=-1.4-Math.sin(T*3+i.g.id)*.15;if(NET.cl){netProxy(i,dt);return}if(NET.playing){const _t=netTarget(i);if(_t)netSwap(_t)}if(i.stun>0){i.stun-=dt;if(i.lp){i.lp=null;i.g.position.y=0}return}let d=i.g.position.distanceTo(player.position);if(i.type==='boss'&&bossAbility(i,d,dt))return;if(special(i,d,dt))return;if(d<14&&Math.random()<dt*.12)sfx(110+Math.random()*40,.5,'sawtooth',.04,60);if(i.type==='spitter'&&d<15){i.cd=(i.cd===undefined?2:i.cd)-dt;if(i.cd<=0){i.cd=2.4;spit(i)}}if((waveMode||d<22)&&d>(i.type==='spitter'?9:1.1*i.g.scale.x)){let dir=player.position.clone().sub(i.g.position).normalize();i.g.position.addScaledVector(dir,i.sp*dt);collide(i.g.position,.5*i.g.scale.x);i.g.rotation.y=Math.atan2(dir.x,dir.z)}i.atk=(i.atk||0)-dt;if(d>=1.25*i.g.scale.x&&i.atk<.35)i.atk=.35;if(d<1.25*i.g.scale.x&&i.atk<=0){i.atk=.9;if(NET.sw){netDmg(NET.sw,i.dmg);burst(player.position,0xb52121,4)}else{hp=Math.max(0,hp-dmgIn(i.dmg));hpEl.textContent=Math.ceil(hp);flashT=.3;shake(.3,.2);sfx(160,.2,'sawtooth',.1,60);burst(player.position,0xb52121,4)}}});netRestore();
   if(!NET.cl)infected.forEach(i=>{if(i.dead||i.lp)return;i.g.position.y=terrH(i.g.position.x,i.g.position.z)});
@@ -4239,7 +4239,7 @@ const TTL=75000,BEAT=25000,REFRESH=20000;
 const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const el=document.createElement('div');el.id='onlineCnt';el.className='err';el.innerHTML='<i></i><b>—</b> online';document.body.appendChild(el);
 const num=el.querySelector('b'),U=p=>DB+'/online'+p+'.json';
-let off=0,ok=false,bt=null,lastC=0;
+let off=0,ok=false,bt=null,lastC=0;window.__srvNow=()=>Date.now()+off;window.__srvOk=()=>ok;
 async function beat(){try{const r=await fetch(U('/'+id),{method:'PUT',body:JSON.stringify({t:{'.sv':'timestamp'}})});const j=await r.json();if(j&&j.t){off=j.t-Date.now();ok=true}}catch(e){ok=false}}
 async function count(){lastC=Date.now();try{const r=await fetch(U(''));if(!r.ok){console.warn('[online] HTTP',r.status,await r.text().catch(()=>''));throw 0}const o=(await r.json())||{},now=Date.now()+off;let n=0;
  for(const k in o){const t=o[k]&&o[k].t;if(!t)continue;if(now-t<TTL)n++;else if(now-t>TTL*4)fetch(U('/'+k),{method:'DELETE'}).catch(()=>{})}
@@ -4572,33 +4572,57 @@ body.gpOn #hint{display:none}
 .admBcB{position:absolute;left:0;bottom:0;height:4px;width:100%;background:linear-gradient(90deg,#28bbe5,#3febed);transform-origin:left;animation:admBar linear forwards}
 @keyframes admIn{from{opacity:0;transform:translateY(-40px) scale(.9)}}
 @keyframes admBar{to{transform:scaleX(0)}}
-.admPanel{position:fixed;inset:0;margin:0;border:0;padding:14px;width:auto;height:auto;max-height:none;overflow:auto;background:#000b;color:#fff;font-family:Arial,sans-serif;touch-action:pan-y}
+.admPanel{position:fixed;inset:0;margin:0;border:0;padding:12px;width:auto;height:auto;max-height:none;overflow:hidden;background:#000b;color:#fff;font-family:Arial,sans-serif;touch-action:pan-y}
 .admPanel:popover-open,.admPanel.fb{display:flex;align-items:center;justify-content:center}
-.apC{width:min(440px,96vw);max-height:94vh;overflow:auto;padding:16px;border-radius:16px;background:#0e1a24;border:1px solid #3fb0f0aa;box-shadow:0 18px 60px #000;touch-action:pan-y}
-.apC h3{margin:0 0 4px;font-size:18px}.apC small{color:#9db8c9;font-size:12px}
-.apPrev{margin-top:12px;font-size:15px;font-weight:900}
-.apC textarea{display:block;width:100%;min-height:92px;margin:8px 0 4px;padding:10px;border-radius:10px;border:1px solid #3d6a86;background:#08121a;color:#fff;font:15px Arial,sans-serif;resize:vertical;box-sizing:border-box;user-select:text;-webkit-user-select:text}
-.apN{text-align:right;font-size:11px;color:#8aa6b8}
+.apC{display:flex;flex-direction:column;width:min(460px,96vw);height:min(600px,94vh);border-radius:18px;background:#0b1620;border:1px solid #3fb0f0aa;box-shadow:0 18px 60px #000;overflow:hidden}
+.apHd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;font-weight:900;font-size:16px}
+.apHd small{display:block;font-size:10px;font-weight:700;letter-spacing:1.5px;color:#7fa3ba;text-transform:uppercase;margin-top:2px}
+.apHd .tag{color:#ffd66b;text-shadow:0 0 10px #ffb30088}
+.apXb{width:34px;height:34px;border-radius:50%;border:1px solid #3d6a86;background:#14283a;color:#fff;font-size:15px}
+.apC>.apSeg{margin:0 14px 4px}
+.apBody{flex:1;min-height:0;overflow:auto;padding:8px 14px 12px;touch-action:pan-y}
+.apSeg{display:flex;gap:4px;padding:3px;border-radius:11px;background:#08121a;border:1px solid #1d3a50}
+.apSeg button{flex:1;padding:9px 2px;border-radius:8px;border:0;background:transparent;color:#9db8c9;font-weight:800;font-size:12px}
+.apSeg button.on{background:#1f6fb0;color:#fff}
+.apH{margin:14px 0 6px;font-size:10px;letter-spacing:1.6px;color:#7fa3ba;font-weight:800;text-transform:uppercase}
+.apCard{padding:10px;border-radius:12px;background:#0f2130;border:1px solid #1d3a50}
+.apPv{padding:10px;border-radius:10px;text-align:center;background:linear-gradient(135deg,#071524,#10304f);border:1px solid #3fb0f0}
+.apPv .h{font-size:13px;font-weight:900}.apPv .tag{color:#ffd66b}.apPv .t{margin-top:4px;font-size:14px;font-weight:700;word-break:break-word}.apPv .t i{color:#6f8ea3;font-weight:400}
+.apCard textarea,.apIn{display:block;width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid #3d6a86;background:#08121a;color:#fff;font:15px Arial,sans-serif;box-sizing:border-box;user-select:text;-webkit-user-select:text}
+.apCard textarea{min-height:76px;resize:vertical}
+.apN{text-align:right;font-size:11px;color:#6f8ea3;margin-top:2px}
+.apChips{display:flex;flex-wrap:wrap;gap:6px}
+.apChips span{padding:7px 10px;border-radius:999px;background:#14283a;border:1px solid #2d5470;font-size:12px;font-weight:700}
+.apChips span b{margin-left:7px;color:#ff9a8a}.apChips span.add{border-style:dashed;color:#9fd8ff}
 .apRow{display:flex;gap:6px;margin:8px 0}
-.apRow button{flex:1;padding:10px 4px;border-radius:8px;border:1px solid #3d6a86;background:#14283a;color:#fff;font-weight:700}
-.apRow button.on{background:#1f6fb0;border-color:#7bc8ff}
-.apBtn{display:block;width:100%;padding:13px;margin:6px 0;border-radius:10px;border:1px solid #3d6a86;background:#1a2f42;color:#fff;font-weight:800;font-size:14px}
+.apRow button,.apNum button{flex:1;padding:10px 4px;border-radius:9px;border:1px solid #3d6a86;background:#14283a;color:#fff;font-weight:800;font-size:12px}
+.apNum{display:flex;gap:6px;margin-top:6px}
+.apBtn{display:block;width:100%;padding:13px;margin:10px 0 2px;border-radius:11px;border:1px solid #3d6a86;background:#1a2f42;color:#fff;font-weight:900;font-size:14px}
 .apBtn.go{background:linear-gradient(90deg,#1c5a8a,#3fa0e0);border-color:#7bc8ff}
 .apBtn.dim{background:#2a1a1a;border-color:#6a3a3a;color:#f0b0b0}
-.apRow .apBtn{margin:0;padding:11px 4px;font-size:13px}
-.apSt{min-height:18px;margin-top:6px;font-size:12px;color:#9fd47a;text-align:center}.apSt.er{color:#ff9a8a}
-.apTabs{display:flex;gap:6px;margin-bottom:10px}
-.apTabs button{flex:1;padding:9px 4px;border-radius:8px;border:1px solid #3d6a86;background:#14283a;color:#fff;font-weight:800;font-size:13px}
-.apTabs button.on{background:#1f6fb0;border-color:#7bc8ff}
-.apH{margin:12px 0 2px;font-size:11px;letter-spacing:1.5px;color:#9db8c9;font-weight:800;text-transform:uppercase}
+.apRow .apBtn{margin:0;padding:11px 4px;font-size:12px}
 .apChk{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px;color:#d6e6f0}
-.apGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-.apGrid button{padding:9px 4px;border-radius:8px;border:1px solid var(--ec,#3d6a86);background:#10202e;color:#fff;font-size:11px;font-weight:700;line-height:1.2}
+.apGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.apGrid button{padding:9px 4px;border-radius:9px;border:1px solid var(--ec,#3d6a86);background:#10202e;color:#fff;font-size:11px;font-weight:700;line-height:1.2}
 .apGrid button:active{background:var(--ec,#1f6fb0)}
+.apPl{max-height:150px;overflow:auto;margin-top:6px;border-radius:10px;border:1px solid #1d3a50}
+.apP{padding:9px 10px;border-bottom:1px solid #ffffff12;font-size:13px}.apP small{display:block;color:#7fa3ba;font-size:10px}
+.apP.on{background:#1f6fb0}.apP.on small{color:#d6ecff}
+.apInfo{margin:8px 0;font-size:12px;color:#9fd8ff;text-align:center}
+.apHi{padding:7px 0;border-bottom:1px solid #ffffff12;font-size:12px}.apHi small{color:#7fa3ba;margin-right:6px}
+.apSt{min-height:20px;padding:4px 14px;font-size:12px;text-align:center;color:#9fd47a;background:#0b1620}.apSt.er{color:#ff9a8a}
+.apNav{display:flex;border-top:1px solid #1d3a50;background:#08121a}
+.apNav button{flex:1;padding:8px 0 9px;border:0;background:transparent;color:#7fa3ba;font-size:10px;font-weight:800}
+.apNav button i{display:block;font-style:normal;font-size:19px;margin-bottom:1px}.apNav button.on{color:#fff;background:#12304a}
 .admPanel.side{background:transparent;pointer-events:none;padding:8px}
 .admPanel.side:popover-open,.admPanel.side.fb{justify-content:flex-end;align-items:stretch}
-.admPanel.side .apC{pointer-events:auto;width:min(310px,58vw);max-height:none;height:100%}
+.admPanel.side .apC{pointer-events:auto;width:min(320px,60vw);height:100%}
 #admFab{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;margin-left:-20px;z-index:60;width:40px;height:40px;border-radius:50%;border:1px solid #7bc8ff99;background:#0b1a2ccc;color:#fff;font-size:18px;opacity:.7;pointer-events:auto}
+#admFlyB{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;margin-left:28px;z-index:60;width:40px;height:40px;border-radius:50%;border:1px solid #7bc8ff99;background:#0b1a2ccc;color:#fff;font-size:18px;opacity:.7;pointer-events:auto}
+#admFlyB.on{opacity:1;background:#1f6fb0;box-shadow:0 0 12px #3fb0f0}
+#admFlyW{position:fixed;right:calc(10px + env(safe-area-inset-right));top:calc(50% - 62px);z-index:9;display:flex;flex-direction:column;gap:10px}
+#admFlyW button{width:54px;height:54px;border-radius:50%;border:2px solid #7bc8ffcc;background:#0b1a2cd9;color:#fff;font-size:22px;touch-action:none}
+#admFlyW button.on{background:#1f6fb0}
 </style>
 <script>
 (function(){
@@ -4639,6 +4663,7 @@ function next(){const m=Q.shift();if(!m){busy=false;return}busy=true;
 const Z=()=>window.__ZMevt;
 let lastManual=0;
 function runCmd(m){const z=Z();if(!z)return false;
+ if(m.k==='gift'){const p=String(m.a).split(':');return applyGift(p[0],p[1])}
  if(m.k==='stop'){z.endAll();return true}
  if(m.k==='ev'&&!(z.list||[]).includes(m.a))return false;
  const t0=Date.now(),go=()=>{const z=Z();if(!z)return;
@@ -4660,7 +4685,7 @@ async function got(m){try{
  if(!m||typeof m!=='object'||typeof m.text!=='string'||typeof m.sig!=='string'||!m.id||seen.has(m.id))return;
  if(!(Math.abs(Date.now()-m.ts)<MAXAGE))return;           // só mensagens recentes
  const d=+m.dur;if(!(d>=3&&d<=30))return;
- if(m.k&&!(['ev','snap','stop'].includes(m.k)&&typeof m.a==='string'))return;
+ if(m.k&&!(['ev','snap','stop','gift'].includes(m.k)&&typeof m.a==='string'&&(m.k!=='gift'||/^(coins|box|weapon):\d{1,8}$/.test(m.a))))return;
  if(!await verify(m,payload))return;                       // só o que foi assinado pelo ADM
  seen.add(m.id);ls.set(SEENN,[...seen].slice(-20).join(','));
  if(m.k)runCmd(m);else enqueue({text:m.text.slice(0,200),dur:d})}catch(e){}}
@@ -4676,69 +4701,296 @@ function watch(url,fn){let es=null;
  try{es=new EventSource(url);es.addEventListener('put',e=>{try{const j=JSON.parse(e.data);if(j&&j.path==='/')fn(j.data)}catch(x){}})}catch(e){}
  setInterval(()=>{if(!es||es.readyState!==1)poll()},8000);poll()}
 
+// ---------- presentes do ADM ----------
+const fmt=n=>'$'+Math.floor(+n||0).toLocaleString('pt-BR');
+const gpl=m=>['G',m.id,m.ts,m.to,m.it,m.n].join('|');
+function applyGift(it,n){const z=window.__ZM;if(!z)return false;const s=z.save;n=Math.floor(+n);if(!(n>=1))return false;
+ try{if(it==='coins'){if(n>1e7)return false;s.coins=(+s.coins||0)+n;z.persist();try{z.updateXpHud()}catch(e){}z.show('🎁 O ADM te deu '+fmt(n)+'!')}
+ else if(it==='box'){if(n>99||!window.__ZMbox)return false;window.__ZMbox.add(n);z.show('🎁 O ADM te deu '+n+' caixa(s)!')}
+ else if(it==='weapon'){const nm=n<60?z.wName(n):'ARMA';if(nm==='ARMA')return false;s.w[n]=1;z.persist();z.show('🎁 O ADM te deu: '+nm+'!')}
+ else return false;z.sfx(520,.5,'sine',.12,1040);return true}catch(e){return false}}
+let gbusy=false;
+async function pullG(){if(gbusy)return;gbusy=true;try{const k=window.__pixKey&&window.__pixKey(),z=window.__ZM;if(!k||!z)return;
+ const r=await fetch(DB+'/gifts/'+k+'.json',{cache:'no-store'});if(!r.ok)return;const o=await r.json();if(!o||typeof o!=='object')return;
+ const s=z.save;s.admGD=Array.isArray(s.admGD)?s.admGD:[];
+ for(const id of Object.keys(o)){const m=o[id],del=()=>fetch(DB+'/gifts/'+k+'/'+id+'.json',{method:'DELETE'}).catch(()=>{});
+  if(!m||m.id!==id||m.to!==k||s.admGD.includes(id)||!(Date.now()-m.ts<2592e6)||!await verify(m,gpl)){del();continue}
+  s.admGD.push(id);if(s.admGD.length>100)s.admGD.shift();z.persist();   // marca antes de entregar
+  applyGift(m.it,m.n);await del()}}catch(e){}finally{gbusy=false}}
+function startG(){let n=0;const t=setInterval(()=>{const k=window.__pixKey&&window.__pixKey();if(!k&&++n<20)return;clearInterval(t);if(!k)return;
+ try{new EventSource(DB+'/gifts/'+k+'.json').addEventListener('put',pullG)}catch(e){}setInterval(pullG,15000);pullG()},1000)}
+
 // ---------- painel do ADM (só funciona com a sua chave privada) ----------
-let panel=null,tab='msg',scope='all',dur=8,smin=30,srw=true,cool=0;
+const okKey=k=>/^ZM[A-HJ-NP-Z2-9]{6}$/.test(k),nk=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=s=>String(s||'').replace(/[^\p{L}\p{N}_ .\-]/gu,'').trim().slice(0,16)||'Jogador';
+const J=(k,d)=>{try{return JSON.parse(ls.get(k)||'null')||d}catch(e){return d}};
+const logH=t=>{const h=J('admHist',[]);h.unshift({t:Date.now(),x:String(t).slice(0,70)});ls.set('admHist',JSON.stringify(h.slice(0,30)))};
+const ago=t=>{if(!t)return'—';const s=(Date.now()-t)/1000;return s<90?'agora':s<5400?Math.round(s/60)+' min':s<172800?Math.round(s/3600)+' h':Math.round(s/86400)+' d'};
+const pre=()=>J('admPre',['🔥 Evento começando! Entra no jogo!','❤️ Obrigado por jogar, galera!','⚠️ Servidor reiniciando em breve']);
+const WN=()=>{const z=window.__ZM,a=[];if(z)for(let i=0;i<60;i++){const n=z.wName(i);if(n!=='ARMA')a.push([i,n])}return a};
+let panel=null,tab='msg',scope='all',dur=8,smin=30,srw=true,cool=0,gTo='one',gIt='coins',gN=1000,gW=3,sel=null,q='',PL=[],plAt=0,txt='';
+let agK='m',agTi='',agTx='',agEv='',agMin=30,agRw=true,agAt=0,cdName='',cdC=1000,cdB=0,cdW=-1,cdMax=100,cdExp=0,cdList=null,cdUse={};
 const keyJwk=()=>{try{return JSON.parse(ls.get(KEYN)||'null')}catch(e){return null}};
+const $p=s=>panel.querySelector(s);
 function st(t,er){const s=panel&&panel.querySelector('#apSt');if(s){s.textContent=t;s.className='apSt'+(er?' er':'')}}
 async function put(url,m,pl){const k=keyJwk(),pk=await sub.importKey('jwk',k,ECA,false,['sign']);
  m.sig=b64(await sub.sign(SIG,pk,enc.encode(pl(m))));
  const r=await fetch(url,{method:'PUT',body:JSON.stringify(m)});if(!r.ok)throw new Error('HTTP '+r.status)}
-const fail=e=>st('❌ Falhou ('+(e.message||e)+'). Confira as regras do Firebase em /bc.',1);
-function evHtml(){const z=Z(),cat=(z&&z.catalog)||[];
- return '<div class="apRow" id="apSc"><button data-s="all">🌐 TODOS</button><button data-s="me">👤 SÓ EU</button></div>'
- +'<div class="apH">Sessão (como sáb/ter)</div><div class="apRow" id="apMin"><button data-m="10">10 min</button><button data-m="30">30 min</button><button data-m="60">60 min</button></div>'
- +'<label class="apChk"><input type="checkbox" id="apRw"> 🎁 Recompensa no fim (5 caixas + $8000)</label>'
- +'<div class="apRow"><button class="apBtn go" id="apSOn">▶ INICIAR</button><button class="apBtn dim" id="apSOff">⏹ ENCERRAR</button></div>'
- +'<div class="apH">Eventos únicos</div><div class="apRow"><button class="apBtn" id="apSnap">💥 SNAP</button><button class="apBtn dim" id="apStop">⏹ PARAR TUDO</button></div>'
- +(cat.length?'<div class="apGrid">'+cat.map(e=>'<button data-e="'+e.id+'" style="--ec:'+e.c+'">'+e.i+' '+e.n+'</button>').join('')+'</div>':'<div class="apSt er">Eventos ainda não carregaram.</div>')}
-function msgHtml(){return '<small>Aparece por cima de tudo para todos os jogadores online.</small><div class="apPrev"><span class="tag">[👑ADM]</span> <span class="nkGrad">EL_GBZ</span></div><textarea id="apTxt" maxlength="200" placeholder="Digite a mensagem..."></textarea><div class="apN" id="apN">0/200</div><div class="apRow" id="apDur"><button data-d="5">5s</button><button data-d="8">8s</button><button data-d="12">12s</button><button data-d="20">20s</button></div><button class="apBtn go" id="apSend">📢 ENVIAR PARA TODOS</button><button class="apBtn" id="apTest">👁 Testar só para mim</button>'}
+const fail=e=>st('❌ Falhou ('+(e.message||e)+'). Confira as regras do Firebase.',1);
+const wait=()=>{if(Date.now()<cool){st('Aguarde um instante...',1);return true}cool=Date.now()+1000;st('Enviando...');return false};
+const seg=(id,o,c)=>'<div class="apSeg" id="'+id+'">'+o.map(x=>'<button data-v="'+x[0]+'"'+(String(x[0])===String(c)?' class="on"':'')+'>'+x[1]+'</button>').join('')+'</div>';
+const bseg=(id,fn)=>panel.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>fn(b.dataset.v));
 async function fire(k,a,label){
- if(scope==='me'){const ok=runCmd({k,a,id:'L'+Date.now()});return st(ok?'▶ '+label+' (só você)':'Evento inválido.',!ok)}
- if(Date.now()<cool)return st('Aguarde um instante...',1);cool=Date.now()+1000;st('Enviando...');
- try{const ts=Date.now();await put(URL,{id:ts.toString(36)+rs(),ts,dur:5,text:label.slice(0,60),k,a},payload);st('✅ '+label+' → todos')}catch(e){fail(e)}}
+ if(scope==='me'){const ok=runCmd({k,a,id:'L'+Date.now()});if(ok)logH(label+' (só eu)');return st(ok?'▶ '+label+' (só você)':'Comando inválido.',!ok)}
+ if(wait())return;
+ try{const ts=Date.now();await put(URL,{id:ts.toString(36)+rs(),ts,dur:5,text:label.slice(0,60),k,a},payload);logH(label+' → todos');st('✅ '+label+' → todos')}catch(e){fail(e)}}
 async function sessCmd(on){
  if(scope==='me'){applySess({id:'L'+Date.now(),ts:Date.now(),mins:smin,on,rw:srw?1:0});return st(on?'▶ Sessão ligada (só você)':'⏹ Sessão encerrada (só você)')}
- if(Date.now()<cool)return st('Aguarde um instante...',1);cool=Date.now()+1000;st('Enviando...');
- try{const ts=Date.now();await put(SURL,{id:ts.toString(36)+rs(),ts,mins:smin,on,rw:srw?1:0},spl);st(on?'✅ Sessão iniciada para todos ('+smin+' min)':'✅ Sessão encerrada para todos')}catch(e){fail(e)}}
-function bindEv(){const $=s=>panel.querySelector(s),all=s=>panel.querySelectorAll(s);
- const pS=()=>all('#apSc button').forEach(b=>b.classList.toggle('on',b.dataset.s===scope));pS();
- all('#apSc button').forEach(b=>b.onclick=()=>{scope=b.dataset.s;pS()});
- const pM=()=>all('#apMin button').forEach(b=>b.classList.toggle('on',+b.dataset.m===smin));pM();
- all('#apMin button').forEach(b=>b.onclick=()=>{smin=+b.dataset.m;pM()});
- const rw=$('#apRw');rw.checked=srw;rw.onchange=()=>{srw=rw.checked};
- $('#apSOn').onclick=()=>sessCmd(1);$('#apSOff').onclick=()=>sessCmd(0);
- $('#apSnap').onclick=()=>fire('snap','-','💥 SNAP');$('#apStop').onclick=()=>fire('stop','-','⏹ PARAR EVENTOS');
+ if(wait())return;
+ try{const ts=Date.now();await put(SURL,{id:ts.toString(36)+rs(),ts,mins:smin,on,rw:srw?1:0},spl);logH(on?'▶ Sessão '+smin+' min':'⏹ Sessão encerrada');st(on?'✅ Sessão iniciada para todos ('+smin+' min)':'✅ Sessão encerrada para todos')}catch(e){fail(e)}}
+async function sendMsg(){const t=txt.replace(/\s+/g,' ').trim();if(!t)return st('Digite uma mensagem.',1);
+ if(scope==='me'){closeL(panel);return enqueue({text:t,dur})}
+ if(wait())return;
+ try{const ts=Date.now();await put(URL,{id:ts.toString(36)+rs(),ts,dur,text:t},payload);logH('📢 '+t);txt='';render();st('✅ Enviada para todos!')}catch(e){fail(e)}}
+const gLab=(it,n)=>it==='coins'?'💰 '+fmt(n):it==='box'?'📦 '+n+' caixa(s)':'🔫 '+((WN().find(w=>w[0]===+n)||[0,'arma'])[1]);
+async function sendGift(){const it=gIt,n=it==='weapon'?gW:gN;if(!(n>=1))return st('Escolha a quantidade.',1);
+ if(it==='box'&&n>99)return st('Máximo 99 caixas.',1);
+ const lab=gLab(it,n);
+ if(scope==='me')return fire('gift',it+':'+n,lab);
+ if(gTo==='all')return fire('gift',it+':'+n,lab+' p/ todos');
+ if(!sel)return st('Escolha o jogador na lista.',1);
+ if(wait())return;
+ try{const ts=Date.now(),id=ts.toString(36)+rs();await put(DB+'/gifts/'+sel.k+'/'+id+'.json',{id,ts,to:sel.k,it,n},gpl);logH('🎁 '+lab+' → '+sel.n);st('✅ '+lab+' enviado para '+sel.n)}catch(e){fail(e)}}
+async function loadPl(){try{const r=await fetch(DB+'/pix/keys.json',{cache:'no-store'});if(!r.ok)throw 0;const o=await r.json()||{};
+ PL=Object.keys(o).filter(okKey).map(k=>({k,n:clean(o[k]&&o[k].n),t:+(o[k]&&o[k].t)||0})).sort((a,b)=>b.t-a.t);plAt=Date.now()}catch(e){PL=null}rPl()}
+function rPl(){const L=panel&&panel.querySelector('#apPl');if(!L)return;
+ if(PL===null){L.innerHTML='<div class="apP">Não consegui carregar a lista. Libere a leitura de pix/keys nas regras.</div>';return}
+ const f=nk(q);let a=PL.filter(p=>!f||nk(p.n).includes(f)||p.k.includes(f)).slice(0,40);
+ if(okKey(f)&&!a.some(p=>p.k===f))a.unshift({k:f,n:'Chave '+f,t:0});
+ L.innerHTML=a.length?a.map(p=>'<div class="apP'+(sel&&sel.k===p.k?' on':'')+'" data-k="'+p.k+'" data-n="'+esc(p.n)+'"><b>'+esc(p.n)+'</b><small>'+p.k.slice(0,2)+'-'+p.k.slice(2)+' • visto há '+ago(p.t)+'</small></div>').join(''):'<div class="apP">Ninguém encontrado.</div>';
+ L.querySelectorAll('.apP[data-k]').forEach(d=>d.onclick=()=>{sel={k:d.dataset.k,n:d.dataset.n};rPl();st('Para: '+sel.n)})}
+function msgHtml(){return '<div class="apCard"><div class="apPv"><div class="h"><span class="tag">[👑ADM]</span> <span class="nkGrad">EL_GBZ</span></div><div class="t" id="apPv">'+(txt?esc(txt):'<i>Pré-visualização da mensagem</i>')+'</div></div><textarea id="apTxt" maxlength="200" placeholder="Digite a mensagem...">'+esc(txt)+'</textarea><div class="apN" id="apN">'+txt.length+'/200</div></div>'
+ +'<div class="apH">Tempo na tela</div>'+seg('apDur',[[5,'5s'],[8,'8s'],[12,'12s'],[20,'20s']],dur)
+ +'<div class="apH">Mensagens salvas</div><div class="apChips" id="apPre">'+pre().map((p,i)=>'<span data-i="'+i+'">'+esc(p.slice(0,26))+'<b data-x="'+i+'">×</b></span>').join('')+'<span data-s="1" class="add">💾 salvar atual</span></div>'
+ +'<button class="apBtn go" id="apSend">'+(scope==='me'?'👁 TESTAR SÓ PARA MIM':'📢 ENVIAR PARA TODOS')+'</button>'}
+function evHtml(){const z=Z(),cat=(z&&z.catalog)||[];
+ return wbHtml()+'<div class="apH">Sessão (como sáb/ter)</div>'+seg('apMin',[[10,'10 min'],[30,'30 min'],[60,'60 min']],smin)
+ +'<label class="apChk"><input type="checkbox" id="apRw"> 🎁 Recompensa no fim (5 caixas + $8000)</label><div class="apRow"><button class="apBtn go" id="apSOn">▶ INICIAR</button><button class="apBtn dim" id="apSOff">⏹ ENCERRAR</button></div>'
+ +'<div class="apH">Eventos únicos</div><div class="apRow"><button class="apBtn" id="apSnap">💥 SNAP</button><button class="apBtn dim" id="apStop">⏹ PARAR TUDO</button></div>'
+ +(cat.length?'<div class="apGrid">'+cat.map(e=>'<button data-e="'+e.id+'" style="--ec:'+e.c+'">'+e.i+' '+e.n+'</button>').join('')+'</div>':'<div class="apInfo">Eventos ainda não carregaram.</div>')}
+function giftHtml(){const me=scope==='me';
+ let h=me?'<div class="apInfo">Modo SÓ EU: o presente vai para você.</div>':seg('apGT',[['one','👤 Jogador'],['all','👥 Todos online']],gTo);
+ if(!me&&gTo==='one')h+='<input id="apQ" class="apIn" placeholder="Buscar nome ou chave ZM-..." value="'+esc(q)+'"><div class="apPl" id="apPl"></div>';
+ h+='<div class="apH">Presente</div>'+seg('apGI',[['coins','💰 Dinheiro'],['box','📦 Caixas'],['weapon','🔫 Arma']],gIt);
+ if(gIt==='weapon')h+='<select id="apW" class="apIn">'+WN().map(w=>'<option value="'+w[0]+'"'+(w[0]===gW?' selected':'')+'>'+esc(w[1])+'</option>').join('')+'</select>';
+ else h+='<div class="apNum">'+(gIt==='coins'?[1000,5000,10000,50000]:[1,5,10,25]).map(n=>'<button data-n="'+n+'">'+(gIt==='coins'?fmt(n):n)+'</button>').join('')+'</div><input id="apNum" class="apIn" inputmode="numeric" placeholder="Outra quantidade" value="'+gN+'">';
+ return h+'<button class="apBtn go" id="apGift">🎁 ENVIAR PRESENTE</button>'}
+function moreHtml(){const H=J('admHist',[]);
+ return '<button class="apBtn'+(FLY.on?' go':'')+'" id="apFly">🕊 Modo voo: '+(FLY.on?'LIGADO':'desligado')+'</button><div class="apH">Histórico (últimos envios)</div>'+(H.length?H.map(h=>'<div class="apHi"><small>'+ago(h.t)+'</small>'+esc(h.x)+'</div>').join(''):'<div class="apInfo">Nada enviado ainda.</div>')
+ +'<div class="apH">Atalhos</div><div class="apInfo" style="text-align:left">5 toques no canto superior esquerdo, ou Alt+Shift+A no PC.</div><button class="apBtn dim" id="apOut">🔑 Remover chave deste aparelho</button>'}
+function bMsg(){const tx=$p('#apTxt');
+ tx.oninput=()=>{txt=tx.value;$p('#apN').textContent=txt.length+'/200';$p('#apPv').textContent=txt||'Pré-visualização da mensagem'};
+ bseg('apDur',v=>{dur=+v;render()});
+ panel.querySelectorAll('#apPre span').forEach(sp=>sp.onclick=e=>{const P=pre(),x=e.target.dataset.x;
+  if(x!==undefined){P.splice(+x,1);ls.set('admPre',JSON.stringify(P));return render()}
+  if(sp.dataset.s){const t=txt.replace(/\s+/g,' ').trim();if(t&&!P.includes(t)){P.unshift(t);ls.set('admPre',JSON.stringify(P.slice(0,8)))}return render()}
+  txt=P[+sp.dataset.i]||'';render()});
+ $p('#apSend').onclick=sendMsg}
+function bEv(){bWb();const all=s=>panel.querySelectorAll(s);bseg('apMin',v=>{smin=+v;render()});
+ const rw=$p('#apRw');rw.checked=srw;rw.onchange=()=>{srw=rw.checked};
+ $p('#apSOn').onclick=()=>sessCmd(1);$p('#apSOff').onclick=()=>sessCmd(0);
+ $p('#apSnap').onclick=()=>fire('snap','-','💥 SNAP');$p('#apStop').onclick=()=>fire('stop','-','⏹ PARAR EVENTOS');
  all('.apGrid button').forEach(b=>b.onclick=()=>fire('ev',b.dataset.e,b.textContent))}
-function bindMsg(){const $=s=>panel.querySelector(s),tx=$('#apTxt'),clean=()=>tx.value.replace(/\s+/g,' ').trim();
- tx.oninput=()=>{$('#apN').textContent=tx.value.length+'/200'};
- const pd=()=>panel.querySelectorAll('#apDur button').forEach(b=>b.classList.toggle('on',+b.dataset.d===dur));pd();
- panel.querySelectorAll('#apDur button').forEach(b=>b.onclick=()=>{dur=+b.dataset.d;pd()});
- $('#apTest').onclick=()=>{const t=clean();if(!t)return st('Digite uma mensagem.',1);closeL(panel);enqueue({text:t,dur})};
- $('#apSend').onclick=async()=>{const t=clean();if(!t)return st('Digite uma mensagem.',1);
-  if(Date.now()<cool)return st('Aguarde um instante...',1);st('Enviando...');
-  try{const ts=Date.now();await put(URL,{id:ts.toString(36)+rs(),ts,dur,text:t},payload);
-   cool=Date.now()+3000;tx.value='';$('#apN').textContent='0/200';st('✅ Enviada para todos!')}catch(e){fail(e)}}}
-function render(){const k=keyJwk(),$=s=>panel.querySelector(s);
- panel.classList.toggle('side',!!k&&tab==='ev');
- if(!k){panel.innerHTML='<div class="apC"><h3>🔑 Ativar painel ADM</h3><small>Cole a sua chave privada do ADM. Ela fica salva só neste aparelho.</small><textarea id="apKey" placeholder="Cole a chave aqui"></textarea><button class="apBtn go" id="apSave">ATIVAR</button><button class="apBtn" id="apX">Fechar</button><div class="apSt" id="apSt"></div></div>';
-  $('#apX').onclick=()=>closeL(panel);
-  $('#apSave').onclick=async()=>{try{const j=JSON.parse($('#apKey').value.trim());
+function bGift(){bseg('apGT',v=>{gTo=v;render()});bseg('apGI',v=>{gIt=v;gN=v==='coins'?1000:5;render()});
+ const qi=$p('#apQ');if(qi){qi.oninput=()=>{q=qi.value;rPl()};rPl();if(!PL||Date.now()-plAt>30000)loadPl()}
+ panel.querySelectorAll('.apNum button').forEach(b=>b.onclick=()=>{gN=+b.dataset.n;$p('#apNum').value=gN});
+ const nm=$p('#apNum');if(nm)nm.oninput=()=>{gN=Math.floor(+nm.value)||0};
+ const w=$p('#apW');if(w){gW=+w.value;w.onchange=()=>{gW=+w.value}}
+ $p('#apGift').onclick=sendGift}
+function bMore(){$p('#apFly').onclick=()=>{toggleFly();render()};$p('#apOut').onclick=()=>{if(confirm('Remover a chave deste aparelho?')){ls.del(KEYN);fab();render()}}}
+// ================= AGENDA: mensagens/eventos programados + contagem regressiva global =================
+const SU=DB+'/sched.json',GR=600000;
+const srv=()=>window.__srvNow?window.__srvNow():Date.now();
+const p2=n=>String(n).padStart(2,'0');
+const schPl=m=>['A',m.id,m.ts,m.at,m.ti,m.k,m.a,m.mins,m.rw,m.tx].join('|');
+const KL={m:'📢 Mensagem',e:'🎮 Evento',s:'▶ Sessão',n:'💥 Snap'};
+const fmtT=ms=>{ms=Math.max(0,Math.floor(ms/1000));const d=Math.floor(ms/86400),h=Math.floor(ms%86400/3600),m=Math.floor(ms%3600/60),s=ms%60;return(d?d+'d ':'')+(h?p2(h)+':':'')+p2(m)+':'+p2(s)};
+const hhmm=ms=>{const d=new Date(ms);return p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
+const dtVal=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes())};
+let SCH=[],gsTok=0;const vOk=new Map(),pa=new Set(),dn=new Set((ls.get('admSchedDone')||'').split(',').filter(Boolean));
+function markDone(id){dn.add(id);ls.set('admSchedDone',[...dn].slice(-40).join(','))}
+async function gotSched(o){const my=++gsTok;try{const out=[],now=srv();
+ if(o&&typeof o==='object')for(const id of Object.keys(o)){const m=o[id];
+  if(!m||typeof m!=='object'||m.id!==id||typeof m.sig!=='string')continue;
+  if(typeof m.at!=='number'||typeof m.ts!=='number'||typeof m.mins!=='number'||typeof m.rw!=='number')continue;
+  if(typeof m.ti!=='string'||typeof m.a!=='string'||typeof m.tx!=='string')continue;
+  if(!['m','e','s','n'].includes(m.k)||m.ti.length>40||m.a.length>30||m.tx.length>200)continue;
+  if(m.k==='s'&&!(m.mins>=1&&m.mins<=240))continue;
+  if(now-m.at>(m.k==='s'?m.mins*60000:GR)+60000)continue;
+  if(m.at>now+31*864e5)continue;
+  if(vOk.get(id)!==m.sig){if(!await verify(m,schPl))continue;vOk.set(id,m.sig)}
+  out.push({id:m.id,at:m.at,ti:m.ti,k:m.k,a:m.a,tx:m.tx,mins:m.mins,rw:m.rw})}
+ if(my!==gsTok)return;
+ out.sort((a,b)=>a.at-b.at);SCH=out;if(panel&&tab==='agd')rAgd()}catch(e){}}
+async function pullSched(){try{const r=await fetch(SU,{cache:'no-store'});if(r.ok)await gotSched(await r.json())}catch(e){}}
+function fireSched(it){markDone(it.id);const now=srv();
+ if(now-it.at>(it.k==='s'?it.mins*60000:GR))return;
+ if(it.tx)enqueue({text:it.tx.slice(0,200),dur:8});
+ if(it.k==='e')runCmd({k:'ev',a:it.a,id:it.id});
+ else if(it.k==='n')runCmd({k:'snap',a:'-',id:it.id});
+ else if(it.k==='s')applySess({id:it.id,ts:it.at-(srv()-Date.now()),mins:it.mins,on:1,rw:it.rw})}
+const schCd=document.createElement('div');schCd.id='schedCd';
+{const a=document.getElementById('adminCd')||document.querySelector('#lobbyScreen .lobbyTag');const L=document.getElementById('lobbyScreen');if(a)a.insertAdjacentElement('afterend',schCd);else if(L)L.appendChild(schCd)}
+const schPill=document.createElement('div');schPill.id='schedPill';document.body.appendChild(schPill);
+function tickSched(){if(window.__srvOk&&!window.__srvOk()&&performance.now()<15000)return;
+ const now=srv();let nx=null;
+ for(const it of SCH){const rem=it.at-now;
+  if(rem>0){
+   if(!dn.has(it.id))for(const th of [300,60]){const key=it.id+':'+th;
+    if(rem<=th*1000&&rem>th*1000-(th===300?60000:30000)&&!pa.has(key)){pa.add(key);enqueue({text:'⏰ '+(it.ti||KL[it.k])+' em '+(th===300?'5 min':'1 min')+'!',dur:6})}}
+   if(!nx||it.at<nx.at)nx=it}
+  else if(!dn.has(it.id))fireSched(it)}
+ if(nx){const rem=nx.at-now,t='⏰ '+(nx.ti||KL[nx.k])+' em '+fmtT(rem);
+  schCd.textContent=t;schCd.className='on'+(rem<=300000?' soon':'');
+  schPill.textContent=t;schPill.className=rem<=600000?'on':''}
+ else{schCd.className='';schPill.className=''}}
+function watchSched(){try{const es=new EventSource(SU);es.addEventListener('put',pullSched);es.addEventListener('patch',pullSched)}catch(e){}
+ setInterval(pullSched,30000);pullSched();setInterval(tickSched,1000)}
+async function cleanOld(){try{const r=await fetch(SU,{cache:'no-store'});if(!r.ok)return;const o=await r.json();if(!o||typeof o!=='object')return;
+ for(const id of Object.keys(o)){const m=o[id];if(m&&typeof m.at==='number'&&srv()-m.at>864e5)fetch(DB+'/sched/'+id+'.json',{method:'DELETE'}).catch(()=>{})}}catch(e){}}
+function agdHtml(){const z=Z(),cat=(z&&z.catalog)||[];
+ if(!agAt)agAt=Math.ceil((srv()+10*60000)/60000)*60000;
+ if(!agEv&&cat.length)agEv=cat[0].id;
+ let h='<div class="apInfo">A agenda vale para TODOS os jogadores (não usa o modo "só eu").</div><div class="apH">O que acontece</div>'+seg('agK',[['m','📢 Msg'],['e','🎮 Evento'],['s','▶ Sessão'],['n','💥 Snap']],agK);
+ if(agK==='e')h+=cat.length?'<select id="agEv" class="apIn">'+cat.map(e=>'<option value="'+e.id+'"'+(agEv===e.id?' selected':'')+'>'+e.i+' '+esc(e.n)+'</option>').join('')+'</select>':'<div class="apInfo">Eventos ainda não carregaram.</div>';
+ if(agK==='s')h+='<div class="apH">Duração</div>'+seg('agMin',[[10,'10 min'],[30,'30 min'],[60,'60 min']],agMin)+'<label class="apChk"><input type="checkbox" id="agRw"> 🎁 Recompensa no fim (5 caixas + $8000)</label>';
+ h+='<div class="apH">Título da contagem regressiva</div><input id="agTi" class="apIn" maxlength="30" placeholder="Ex: Evento especial" value="'+esc(agTi)+'">'
+  +'<div class="apH">'+(agK==='m'?'Mensagem':'Mensagem junto (opcional)')+'</div><div class="apCard"><textarea id="agTx" maxlength="200" placeholder="Texto que aparece na tela de todos...">'+esc(agTx)+'</textarea></div>'
+  +'<div class="apH">Quando</div><div class="apNum">'+[[5,'+5 min'],[15,'+15 min'],[30,'+30 min'],[60,'+1 h']].map(x=>'<button class="agC" data-m="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'
+  +'<input id="agDt" type="datetime-local" class="apIn" style="color-scheme:dark" value="'+dtVal(agAt)+'"><div class="apInfo" id="agWhen"></div>'
+  +'<button class="apBtn go" id="agGo">⏰ AGENDAR PARA TODOS</button><div class="apH">Agendados</div><div id="agList"></div>';
+ return h}
+function updWhen(){const e=panel&&panel.querySelector('#agWhen');if(!e)return;const r=agAt-srv();e.textContent='Dispara às '+hhmm(agAt)+(r>0?' (em '+fmtT(r)+')':' — horário já passou!')}
+function rAgd(){const L=panel&&panel.querySelector('#agList');if(!L)return;const now=srv();
+ L.innerHTML=SCH.length?SCH.map(it=>{const r=it.at-now;return '<div class="apHi"><button class="agX" data-i="'+it.id+'">✕</button><small>'+hhmm(it.at)+'</small>'+KL[it.k].split(' ')[0]+' <b>'+esc(it.ti||KL[it.k])+'</b><br><small>'+(r>0?'em '+fmtT(r):'✔ já disparou')+'</small></div>'}).join(''):'<div class="apInfo">Nada agendado.</div>';
+ L.querySelectorAll('.agX').forEach(b=>b.onclick=async()=>{if(wait())return;try{const r=await fetch(DB+'/sched/'+b.dataset.i+'.json',{method:'DELETE'});if(!r.ok)throw new Error('HTTP '+r.status);SCH=SCH.filter(x=>x.id!==b.dataset.i);st('🗑 Agendamento cancelado');rAgd()}catch(e){fail(e)}})}
+async function sendSched(){const tx=agTx.replace(/\s+/g,' ').trim().slice(0,200),now=srv();
+ if(agK==='m'&&!tx)return st('Digite a mensagem.',1);
+ if(agK==='e'&&!agEv)return st('Escolha o evento.',1);
+ if(agAt<now+5000)return st('Escolha um horário no futuro.',1);
+ if(agAt>now+30*864e5)return st('Máximo de 30 dias à frente.',1);
+ if(wait())return;
+ const z=Z(),en=((z&&z.catalog)||[]).find(e=>e.id===agEv);
+ const ti=(agTi.replace(/\|/g,' ').trim()||(agK==='e'&&en?en.n:agK==='s'?'Sessão ADMIN ABUSE':agK==='n'?'SNAP':'Aviso')).slice(0,30);
+ try{const ts=Date.now(),id=ts.toString(36)+rs();
+  await put(DB+'/sched/'+id+'.json',{id,ts,at:agAt,ti,k:agK,a:agK==='e'?agEv:'-',tx,mins:agK==='s'?agMin:0,rw:agK==='s'&&agRw?1:0},schPl);
+  logH('⏰ '+ti+' às '+hhmm(agAt));agTx='';agTi='';agAt=0;await pullSched();render();st('✅ Agendado: '+ti)}catch(e){fail(e)}}
+function bAgd(){bseg('agK',v=>{agK=v;render()});bseg('agMin',v=>{agMin=+v;render()});
+ const ev=$p('#agEv');if(ev){agEv=ev.value;ev.onchange=()=>{agEv=ev.value}}
+ const rw=$p('#agRw');if(rw){rw.checked=agRw;rw.onchange=()=>{agRw=rw.checked}}
+ $p('#agTi').oninput=e=>{agTi=e.target.value};$p('#agTx').oninput=e=>{agTx=e.target.value};
+ panel.querySelectorAll('.agC').forEach(b=>b.onclick=()=>{agAt=Math.ceil((srv()+(+b.dataset.m)*60000)/60000)*60000;$p('#agDt').value=dtVal(agAt);updWhen()});
+ const dt=$p('#agDt');dt.onchange=()=>{const t=new Date(dt.value).getTime();if(t>0){agAt=t;updWhen()}};
+ updWhen();$p('#agGo').onclick=sendSched;rAgd();cleanOld()}
+
+// ================= CÓDIGOS DE RESGATE (admin) =================
+const CU=DB+'/codes',UU=DB+'/codeUse';
+const codePl=m=>['C',m.code,m.c,m.b,m.w,m.max,m.exp,m.ts].join('|');
+function codHtml(){const wn=WN();
+ return '<div class="apInfo">Crie um código e divulgue. Cada jogador usa uma vez; o limite de usos vale para todos juntos.</div>'
+ +'<div class="apH">Código</div><input id="cdName" class="apIn" maxlength="16" autocapitalize="characters" autocomplete="off" placeholder="NATAL26" value="'+esc(cdName)+'">'
+ +'<div class="apH">Prêmio</div><div class="apRow"><div style="flex:1"><small style="color:#7fa3ba">💰 Dinheiro</small><input id="cdC" class="apIn" inputmode="numeric" value="'+cdC+'"></div><div style="flex:1"><small style="color:#7fa3ba">📦 Caixas</small><input id="cdB" class="apIn" inputmode="numeric" value="'+cdB+'"></div></div>'
+ +'<small style="color:#7fa3ba">🔫 Arma</small><select id="cdW" class="apIn"><option value="-1">Nenhuma</option>'+wn.map(w=>'<option value="'+w[0]+'"'+(w[0]===cdW?' selected':'')+'>'+esc(w[1])+'</option>').join('')+'</select>'
+ +'<div class="apH">Limite de usos</div><input id="cdMax" class="apIn" inputmode="numeric" value="'+cdMax+'">'
+ +'<div class="apH">Validade</div>'+seg('cdExp',[[0,'Sem'],[1,'1 h'],[24,'24 h'],[168,'7 dias']],cdExp)
+ +'<button class="apBtn go" id="cdGo">🎟 CRIAR CÓDIGO</button><div class="apH">Códigos criados</div><div id="cdList"><div class="apInfo">Carregando...</div></div>'}
+async function createCode(){const code=nk(cdName);
+ if(!/^[A-Z0-9]{3,16}$/.test(code))return st('Código: 3 a 16 letras ou números.',1);
+ const c=Math.floor(+cdC)||0,b=Math.floor(+cdB)||0,w=Math.floor(+cdW),max=Math.floor(+cdMax);
+ if(c<0||c>1e7)return st('Dinheiro: de 0 a $10.000.000.',1);
+ if(b<0||b>99)return st('Caixas: de 0 a 99.',1);
+ if(!(w>=-1&&w<60))return st('Arma inválida.',1);
+ if(!(c>0||b>0||w>=0))return st('Escolha pelo menos um prêmio.',1);
+ if(!(max>=1&&max<=100000))return st('Limite de usos: de 1 a 100000.',1);
+ if(wait())return;
+ try{const r=await fetch(CU+'/'+code+'.json',{cache:'no-store'});const ex=r.ok?await r.json():null;
+  if(ex)return st('Esse código já existe. Apague-o antes ou use outro nome.',1);
+  const ts=Math.floor(srv()),exp=cdExp?ts+cdExp*3600000:0;
+  await put(CU+'/'+code+'.json',{code,c,b,w,max,exp,ts},codePl);
+  logH('🎟 '+code+' ('+max+' usos)');cdName='';render();st('✅ Código '+code+' criado!')}catch(e){fail(e)}}
+async function loadCodes(){try{const [a,b]=await Promise.all([fetch(CU+'.json',{cache:'no-store'}),fetch(UU+'.json',{cache:'no-store'})]);
+  if(!a.ok)throw 0;const o=(await a.json())||{};cdUse=b.ok?((await b.json())||{}):{};const L=[];
+  for(const k of Object.keys(o)){const m=o[k];if(m&&typeof m==='object'&&m.code===k&&typeof m.sig==='string'&&await verify(m,codePl))L.push(m)}
+  cdList=L}catch(e){cdList=null}rCod()}
+function rCod(){const L=panel&&panel.querySelector('#cdList');if(!L)return;
+ if(cdList===null){L.innerHTML='<div class="apInfo">Não consegui carregar. Libere a leitura de codes e codeUse nas regras do Firebase.</div>';return}
+ const now=srv(),arr=cdList.slice().sort((x,y)=>(y.ts||0)-(x.ts||0));
+ L.innerHTML=arr.length?arr.map(c=>{const u=+cdUse[c.code]||0,ex=c.exp&&c.exp<now,pz=[c.c>0?fmt(c.c):'',c.b>0?c.b+' 📦':'',c.w>=0?'🔫 '+esc((WN().find(w=>w[0]===c.w)||[0,'arma'])[1]):''].filter(Boolean).join(' + ');
+  return '<div class="apHi"><button class="cdX" data-c="'+esc(c.code)+'">🗑</button><b>'+esc(c.code)+'</b> • '+u+'/'+c.max+(ex?' • ⌛ expirado':u>=c.max?' • esgotado':'')+'<br><small>'+pz+(c.exp&&!ex?' • até '+hhmm(c.exp):'')+'</small></div>'}).join(''):'<div class="apInfo">Nenhum código ainda.</div>';
+ L.querySelectorAll('.cdX').forEach(b=>b.onclick=async()=>{const c=b.dataset.c;if(!confirm('Apagar o código '+c+'?'))return;if(wait())return;
+  try{const d=u=>fetch(u,{method:'DELETE'});const r=await d(CU+'/'+c+'.json');if(!r.ok)throw new Error('HTTP '+r.status);d(UU+'/'+c+'.json').catch(()=>{});d(DB+'/codeClaims/'+c+'.json').catch(()=>{});
+   cdList=cdList.filter(x=>x.code!==c);logH('🗑 código '+c);st('🗑 Código '+c+' apagado');rCod()}catch(e){fail(e)}})}
+function bCod(){const g=id=>$p('#'+id);
+ g('cdName').oninput=e=>{cdName=nk(e.target.value).slice(0,16);e.target.value=cdName};
+ g('cdC').oninput=e=>{cdC=Math.floor(+e.target.value)||0};g('cdB').oninput=e=>{cdB=Math.floor(+e.target.value)||0};
+ g('cdMax').oninput=e=>{cdMax=Math.floor(+e.target.value)||0};g('cdW').onchange=e=>{cdW=+e.target.value};
+ bseg('cdExp',v=>{cdExp=+v;render()});g('cdGo').onclick=createCode;loadCodes()}
+
+// ================= BOSS MUNDIAL (admin) =================
+let wbHpA=200000,wbMiA=20,wbRcA=5000,wbRbA=2;
+const bossPl=m=>['B',m.id,m.ts,m.hp,m.mins,m.rc,m.rb].join('|');
+function wbHtml(){const f=(id,l,v)=>'<div style="flex:1"><small style="color:#7fa3ba">'+l+'</small><input id="'+id+'" class="apIn" inputmode="numeric" value="'+v+'"></div>';
+ return '<div class="apH">🐉 Boss mundial (todos atacam juntos)</div><div class="apRow">'+f('wbHp','Vida total',wbHpA)+f('wbMi','Minutos',wbMiA)+'</div><div class="apRow">'+f('wbRc','Prêmio $',wbRcA)+f('wbRb','Caixas',wbRbA)+'</div><div class="apRow"><button class="apBtn go" id="wbGo">🐉 INICIAR</button><button class="apBtn dim" id="wbOff">⏹ CANCELAR</button></div>'}
+async function wbSend(on){const hp=Math.floor(+wbHpA),mi=Math.floor(+wbMiA),rc=Math.floor(+wbRcA),rb=Math.floor(+wbRbA);
+ if(on&&!(hp>=100&&hp<=1e9))return st('Vida: de 100 a 1.000.000.000.',1);
+ if(on&&!(mi>=1&&mi<=120))return st('Duração: de 1 a 120 minutos.',1);
+ if(on&&!(rc>=0&&rc<=1e7&&rb>=0&&rb<=99))return st('Prêmio: até $10.000.000 e 99 caixas.',1);
+ if(wait())return;
+ try{const ts=Math.floor(srv()),id=ts.toString(36);
+  await put(DB+'/boss/cur.json',on?{id,ts,hp,mins:mi,rc,rb}:{id,ts,hp:100,mins:0,rc:0,rb:0},bossPl);
+  logH(on?'🐉 Boss mundial '+hp+' HP, '+mi+' min':'⏹ Boss mundial cancelado');st(on?'✅ Boss mundial iniciado para todos!':'✅ Boss mundial cancelado')}catch(e){fail(e)}}
+function bWb(){const g=id=>$p('#'+id);g('wbHp').oninput=e=>{wbHpA=e.target.value};g('wbMi').oninput=e=>{wbMiA=e.target.value};g('wbRc').oninput=e=>{wbRcA=e.target.value};g('wbRb').oninput=e=>{wbRbA=e.target.value};
+ g('wbGo').onclick=()=>wbSend(1);g('wbOff').onclick=()=>wbSend(0)}
+function render(){const k=keyJwk();
+ panel.classList.toggle('side',!!k&&(tab==='ev'||tab==='gift'));
+ if(!k){panel.innerHTML='<div class="apC"><div class="apBody"><div class="apH">🔑 Ativar painel ADM</div><div class="apInfo" style="text-align:left">Cole a sua chave privada do ADM. Ela fica salva só neste aparelho.</div><div class="apCard"><textarea id="apKey" placeholder="Cole a chave aqui"></textarea></div><button class="apBtn go" id="apSave">ATIVAR</button><button class="apBtn" id="apX">Fechar</button></div><div class="apSt" id="apSt"></div></div>';
+  $p('#apX').onclick=()=>closeL(panel);
+  $p('#apSave').onclick=async()=>{try{const j=JSON.parse($p('#apKey').value.trim());
     if(j.kty!=='EC'||!j.d||j.x!==PUB.x||j.y!==PUB.y)throw 0;
     await sub.importKey('jwk',j,ECA,false,['sign']);ls.set(KEYN,JSON.stringify(j));fab();render()}catch(e){st('Chave inválida para este jogo.',1)}};return}
- panel.innerHTML='<div class="apC"><div class="apTabs"><button data-t="msg">📢 Mensagem</button><button data-t="ev">🎮 Eventos</button></div>'+(tab==='ev'?evHtml():msgHtml())+'<div class="apRow"><button class="apBtn" id="apX">Fechar</button><button class="apBtn dim" id="apOut">Remover chave</button></div><div class="apSt" id="apSt"></div></div>';
- panel.querySelectorAll('.apTabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===tab);b.onclick=()=>{tab=b.dataset.t;render()}});
- $('#apX').onclick=()=>closeL(panel);
- $('#apOut').onclick=()=>{if(confirm('Remover a chave deste aparelho?')){ls.del(KEYN);fab();render()}};
- tab==='ev'?bindEv():bindMsg()}
+ const body={msg:msgHtml,ev:evHtml,gift:giftHtml,cod:codHtml,agd:agdHtml,more:moreHtml}[tab]();
+ panel.innerHTML='<div class="apC"><div class="apHd"><div><span class="tag">[👑ADM]</span> <span class="nkGrad">EL_GBZ</span><small>Painel de controle</small></div><button class="apXb" id="apX">✕</button></div>'+seg('apSc',[['all','🌐 TODOS'],['me','👤 SÓ EU']],scope)+'<div class="apBody">'+body+'</div><div class="apSt" id="apSt"></div><div class="apNav">'+[['msg','📢','Mensagem'],['ev','🎮','Eventos'],['gift','🎁','Presentes'],['cod','🎟','Códigos'],['agd','⏰','Agenda'],['more','⚙️','Mais']].map(x=>'<button data-t="'+x[0]+'"'+(x[0]===tab?' class="on"':'')+'><i>'+x[1]+'</i>'+x[2]+'</button>').join('')+'</div></div>';
+ $p('#apX').onclick=()=>closeL(panel);bseg('apSc',v=>{scope=v;render()});
+ panel.querySelectorAll('.apNav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+ ({msg:bMsg,ev:bEv,gift:bGift,cod:bCod,agd:bAgd,more:bMore})[tab]()}
 function openPanel(){if(!sub){alert('Este navegador/endereço não permite criptografia (precisa de HTTPS).');return}
  if(!panel)panel=mk('admPanel','');render();openL(panel)}
-function fab(){let b=document.getElementById('admFab');const has=!!keyJwk();
- if(has&&!b){b=document.createElement('button');b.id='admFab';b.textContent='📢';b.title='Painel do ADM';b.onclick=openPanel;document.body.appendChild(b)}else if(!has&&b)b.remove()}
+const FLY=window.__ZMfly={on:false,v:0,s:11};
+function flyBtns(){let w=document.getElementById('admFlyW');
+ if(FLY.on&&!w){w=document.createElement('div');w.id='admFlyW';w.innerHTML='<button data-v="1">⬆</button><button data-v="-1">⬇</button>';
+  w.querySelectorAll('button').forEach(b=>{const d=+b.dataset.v;
+   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();FLY.v=d;b.classList.add('on')});
+   ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,e=>{e.stopPropagation();if(FLY.v===d)FLY.v=0;b.classList.remove('on')}))});
+  document.body.appendChild(w)}else if(!FLY.on&&w)w.remove()}
+function toggleFly(){if(!keyJwk())return;FLY.on=!FLY.on;FLY.v=0;flyBtns();
+ const b=document.getElementById('admFlyB');if(b)b.classList.toggle('on',FLY.on);
+ try{window.__ZM.show(FLY.on?'🕊 Modo voo LIGADO (⬆ sobe, ⬇ desce)':'🕊 Modo voo desligado')}catch(e){}}
+function fab(){const has=!!keyJwk();let b=document.getElementById('admFab'),f=document.getElementById('admFlyB');
+ if(has&&!b){b=document.createElement('button');b.id='admFab';b.textContent='📢';b.title='Painel do ADM';b.onclick=openPanel;document.body.appendChild(b)}else if(!has&&b)b.remove();
+ if(has&&!f){f=document.createElement('button');f.id='admFlyB';f.textContent='🕊';f.title='Voar';f.onclick=toggleFly;document.body.appendChild(f)}
+ else if(!has){if(f)f.remove();FLY.on=false;flyBtns()}}
+// voo no PC: Space sobe, C desce, Alt+Shift+F liga/desliga
+const typing=e=>/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'');
+addEventListener('keydown',e=>{if(typing(e))return;
+ if(e.altKey&&e.shiftKey&&e.code==='KeyF'){e.preventDefault();toggleFly();return}
+ if(FLY.on&&(e.code==='Space'||e.code==='KeyC'))FLY.v=e.code==='Space'?1:-1},true);
+addEventListener('keyup',e=>{if((e.code==='Space'&&FLY.v===1)||(e.code==='KeyC'&&FLY.v===-1))FLY.v=0},true);
 // gatilhos secretos: 5 toques rápidos no canto superior esquerdo, ou Alt+Shift+A
 let taps=[];
 addEventListener('pointerdown',e=>{if(e.clientX>80||e.clientY>80)return;const n=Date.now();taps=taps.filter(t=>n-t<2000);taps.push(n);if(taps.length>=5){taps=[];openPanel()}},true);
 addEventListener('keydown',e=>{if(e.altKey&&e.shiftKey&&e.code==='KeyA'){e.preventDefault();openPanel()}},true);
-fab();watch(URL,got);watch(SURL,gotS);
+fab();watch(URL,got);watch(SURL,gotS);startG();watchSched();
 })();
 </script>
 
@@ -4881,7 +5133,278 @@ async function doSend(){if(sending||!info)return;const s=S(),{k,v,nm}=info;
 function nav(){const n=document.getElementById('lobbyNav');if(!n||n.querySelector('#pixBtn'))return !!n;
  const b=document.createElement('button');b.id='pixBtn';b.innerHTML='<span>💸</span>PIX';b.addEventListener('click',openP);n.insertBefore(b,n.lastElementChild);return true}
 if(!nav()){const t=setInterval(()=>{if(nav())clearInterval(t)},500)}
-if(S()){myKey();setTimeout(reg,1500);listen()}
+window.__pixKey=myKey;if(S()){myKey();setTimeout(reg,1500);listen()}
+})();
+</script>
+
+
+<!-- ===== CÓDIGOS DE RESGATE + RANKING GLOBAL (jogadores) ===== -->
+<style id="zmNovoCss">
+.zmW{position:fixed;inset:0;margin:0;border:0;padding:14px;width:auto;height:auto;max-height:none;overflow:auto;background:#000c;color:#fff;font-family:Arial,sans-serif;touch-action:pan-y}
+.zmW:popover-open,.zmW.fb{display:flex;align-items:center;justify-content:center}
+.zmW.fb{z-index:2147483000}
+.zmC{width:min(420px,96vw);max-height:94vh;overflow:auto;padding:16px;border-radius:18px;background:linear-gradient(180deg,#2a2210,#14100a);border:1px solid #ffd66b88;box-shadow:0 18px 60px #000;touch-action:pan-y}
+.zmH{display:flex;align-items:center;justify-content:space-between;font-size:21px;font-weight:900;letter-spacing:.5px}
+.zmX{width:34px;height:34px;border-radius:50%;border:1px solid #ffffff44;background:#ffffff14;color:#fff;font-size:15px}
+.zmInfo{font-size:12px;color:#d8caa0;line-height:1.4;margin-top:8px}
+.zmC input.zmIn{display:block;width:100%;margin:12px 0 4px;padding:14px;border-radius:10px;border:1px solid #ffd66b77;background:#0e0b05;color:#fff;font:800 20px Arial,sans-serif;letter-spacing:3px;text-align:center;text-transform:uppercase;box-sizing:border-box;user-select:text;-webkit-user-select:text}
+.zmGo{display:block;width:100%;padding:14px;margin:10px 0 4px;border-radius:12px;border:1px solid #ffe9a0;background:linear-gradient(90deg,#c98410,#ffd66b);color:#2a1a00;font-weight:900;font-size:15px}
+.zmGo:disabled{opacity:.5}
+.zmMsg{min-height:20px;margin-top:8px;font-size:13px;text-align:center;color:#7ff0a0;font-weight:700;line-height:1.4}.zmMsg.er{color:#ff9a8a}
+.rkTabs{display:flex;gap:6px;margin:12px 0 6px}
+.rkTabs button{flex:1;padding:9px 2px;border-radius:9px;border:1px solid #ffd66b55;background:#1a1608;color:#ffeab0;font-weight:800;font-size:12px}
+.rkTabs button.on{background:#a8780f;color:#fff;border-color:#ffd66b}
+.rkRow{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;padding:9px 6px;border-bottom:1px solid #ffffff14}
+.rkRow.me{background:#ffd66b24;border-radius:8px}
+.rkPos{font-weight:900;font-size:15px;text-align:center}
+.rkN{font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkN small{display:block;color:#b5ad8c;font-size:10px;font-weight:600}
+.rkV{font-weight:900;color:#ffd66b;font-size:15px}
+.rkMe{margin-top:10px;padding:10px;border-radius:10px;background:#ffd66b1c;border:1px solid #ffd66b66;font-size:12px;text-align:center;color:#ffe9a0;font-weight:700}
+#schedCd{display:none;margin:8px 0 0;padding:7px 10px;border-radius:10px;background:#6ac8ff1c;border:1px solid #6ac8ff66;color:#9fe0ff;font:800 11px/1.3 Arial,sans-serif;letter-spacing:.4px}
+body.lobbyOpen #schedCd.on{display:block}
+#schedCd.soon{background:#ff8a2a2a;border-color:#ffb06a;color:#ffd0a0;animation:adP 1.2s infinite}
+#schedPill{display:none;position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 46px);left:50%;transform:translateX(-50%);z-index:33;padding:6px 14px;border-radius:20px;background:#0b1a2ce6;border:1px solid #6ac8ffaa;color:#cdeeff;font:800 12px Arial,sans-serif;letter-spacing:.4px;pointer-events:none;box-shadow:0 4px 16px #0008;white-space:nowrap}
+#schedPill.on{display:block}
+body.lobbyOpen #schedPill,body.menuOpen #schedPill,body.deathOpen #schedPill{display:none!important}
+.chRow{padding:4px 2px;font-size:13px;line-height:1.35;word-break:break-word}.chRow b{color:#9fe0ff}.chRow .chA{float:right;margin-left:6px;opacity:.8}
+#wbBar{display:none;position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 82px);left:50%;transform:translateX(-50%);z-index:34;width:min(88vw,340px);padding:7px 10px;border-radius:12px;background:#2a0c0cf0;border:1px solid #ff6a5a;color:#ffe0d8;font:800 11px/1.35 Arial,sans-serif;text-align:center;box-shadow:0 4px 18px #000a}
+#wbBar.on{display:block}#wbBar small{display:block;font-weight:600;color:#ffb8a8}
+#wbBar .wbF{height:9px;margin:5px 0 3px;border-radius:5px;background:#0008;overflow:hidden}#wbBar .wbF i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#d83b35,#ff8a5a)}
+body.menuOpen #wbBar,body.deathOpen #wbBar{display:none!important}
+.agX,.cdX{float:right;margin-left:6px;padding:4px 9px;border-radius:8px;border:1px solid #6a3a3a;background:#2a1a1a;color:#f0b0b0;font-weight:800}
+</style>
+<script>
+(function(){
+'use strict';
+const DB='https://zonapayments-default-rtdb.firebaseio.com';
+const PUB={"key_ops":["verify"],"ext":true,"kty":"EC","x":"gnijVeYfZ_BVScanKZ0IqQktMUQN9fPgUluDGMjnI5Q","y":"ZfLURjcWwSBuq34dVp1cOhqH13_fCr89TPGGyJOD2ac","crv":"P-256"};
+const sub=window.crypto&&crypto.subtle,enc=new TextEncoder(),ECA={name:'ECDSA',namedCurve:'P-256'},SIG={name:'ECDSA',hash:'SHA-256'};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+let pubKey=null;
+async function verify(m,pl){try{if(!sub||typeof m.sig!=='string')return false;pubKey=pubKey||await sub.importKey('jwk',PUB,ECA,false,['verify']);return await sub.verify(SIG,pubKey,unb64(m.sig),enc.encode(pl(m)))}catch(e){return false}}
+async function adminSig(pl){try{const k=JSON.parse(localStorage.getItem('admBcKey')||'null');if(!k||!k.d||k.x!==PUB.x||k.y!==PUB.y||!sub)return null;const pk=await sub.importKey('jwk',k,ECA,false,['sign']);return b64(await sub.sign(SIG,pk,enc.encode(pl)))}catch(e){return null}}
+const Zm=()=>window.__ZM,S=()=>Zm()&&Zm().save;
+const srv=()=>window.__srvNow?window.__srvNow():Date.now();
+const fmt=n=>'$'+Math.floor(+n||0).toLocaleString('pt-BR');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const toast=t=>{try{Zm().show(t)}catch(e){}},snd=()=>{try{Zm().sfx(520,.5,'sine',.12,1040)}catch(e){}};
+const POP=typeof HTMLElement!=='undefined'&&!!HTMLElement.prototype.showPopover;
+function popup(draw){let el=null;const o={
+ open(){if(!el){el=document.createElement('div');el.className='zmW'+(POP?'':' fb');if(POP)el.setAttribute('popover','manual');document.body.appendChild(el);el.addEventListener('click',e=>{if(e.target===el)o.close()})}
+  draw(el,o);if(POP){try{el.showPopover()}catch(e){el.classList.add('fb')}}},
+ close(){if(o.onclose)o.onclose();if(!el)return;if(POP){try{el.hidePopover()}catch(e){}}else{el.remove();el=null}},
+ get el(){return el}};return o}
+
+// ======================= CÓDIGOS DE RESGATE =======================
+const CU=DB+'/codes/',UU=DB+'/codeUse/',CL=DB+'/codeClaims/';
+const codePl=m=>['C',m.code,m.c,m.b,m.w,m.max,m.exp,m.ts].join('|');
+let rdBusy=false,rdTxt='';
+function rdMsg(P,t,er){const m=P.el&&P.el.querySelector('#rdM');if(m){m.textContent=t;m.className='zmMsg'+(er?' er':'')}}
+function grant(c,b,w){const Z=Zm(),s=Z.save,parts=[];
+ if(c>0){s.coins=(+s.coins||0)+c;parts.push('💰 '+fmt(c))}
+ if(b>0&&window.__ZMbox){window.__ZMbox.add(b);parts.push('📦 '+b+' caixa'+(b>1?'s':''))}
+ if(w>=0){const nm=Z.wName(w);if(nm!=='ARMA'){if(!Array.isArray(s.w))s.w=[1,0,0];s.w[w]=1;parts.push('🔫 '+nm)}}
+ Z.persist();try{Z.updateXpHud()}catch(e){}return parts}
+async function redeem(P,raw){if(rdBusy)return;const Z=Zm(),s=Z&&Z.save;if(!s)return;
+ const code=norm(raw);
+ if(!/^[A-Z0-9]{3,16}$/.test(code))return rdMsg(P,'Digite um código válido (3 a 16 letras ou números).',1);
+ s.codesUsed=Array.isArray(s.codesUsed)?s.codesUsed:[];
+ if(s.codesUsed.includes(code))return rdMsg(P,'Você já usou este código.',1);
+ const k=window.__pixKey&&window.__pixKey();if(!k)return rdMsg(P,'Aguarde o jogo carregar e tente de novo.',1);
+ rdBusy=true;const btn=P.el.querySelector('#rdGo');if(btn)btn.disabled=true;rdMsg(P,'Verificando código...');
+ try{
+  let d;try{const r=await fetch(CU+code+'.json',{cache:'no-store'});if(!r.ok)throw 0;d=await r.json()}catch(e){return rdMsg(P,'Sem conexão com o servidor.',1)}
+  if(!d||typeof d!=='object')return rdMsg(P,'Código não encontrado.',1);
+  const c=d.c,b=d.b,w=d.w,max=d.max,exp=d.exp,ts=d.ts,I=Number.isInteger;
+  if(d.code!==code||!I(c)||c<0||c>1e7||!I(b)||b<0||b>99||!I(w)||w<-1||w>=60||!I(max)||max<1||max>1e5||!I(exp)||exp<0||!I(ts)||ts<=0||!(c>0||b>0||w>=0)||!await verify(d,codePl))return rdMsg(P,'Código não encontrado.',1);
+  if(exp&&srv()>exp)return rdMsg(P,'Este código expirou.',1);
+  try{const cr=await fetch(CL+code+'/'+k+'.json',{cache:'no-store'});if(cr.ok&&await cr.json()){s.codesUsed.push(code);Z.persist();return rdMsg(P,'Você já usou este código.',1)}}catch(e){return rdMsg(P,'Sem conexão com o servidor.',1)}
+  // contador atômico no servidor: garante o limite de usos mesmo com vários jogadores ao mesmo tempo
+  let ur;try{ur=await fetch(UU+code+'.json',{method:'PUT',body:JSON.stringify({'.sv':{increment:1}})})}catch(e){return rdMsg(P,'Sem conexão com o servidor.',1)}
+  if(!ur.ok){let u=0;try{const g=await fetch(UU+code+'.json',{cache:'no-store'});u=g.ok?(+await g.json()||0):0}catch(e){}
+   return rdMsg(P,u>=max?'Este código esgotou.':'O servidor recusou o resgate. Confira as regras do Firebase.',1)}
+  const n=await ur.json();
+  if(typeof n==='number'&&n>max){fetch(UU+code+'.json',{method:'PUT',body:JSON.stringify({'.sv':{increment:-1}})}).catch(()=>{});return rdMsg(P,'Este código esgotou.',1)}
+  s.codesUsed.push(code);if(s.codesUsed.length>80)s.codesUsed.shift();        // marca ANTES de entregar
+  Z.persist();
+  fetch(CL+code+'/'+k+'.json',{method:'PUT',body:JSON.stringify({t:{'.sv':'timestamp'}})}).catch(()=>{});
+  const parts=grant(c,b,w);rdTxt='';
+  const inp=P.el.querySelector('#rdIn');if(inp)inp.value='';
+  rdMsg(P,'🎉 Código '+code+' resgatado! Você ganhou: '+parts.join(' + '));toast('🎟 Código resgatado: '+parts.join(' + '));snd()
+ }catch(e){rdMsg(P,'Algo deu errado. Tente de novo.',1)}finally{rdBusy=false;const b2=P.el&&P.el.querySelector('#rdGo');if(b2)b2.disabled=false}}
+const RD=popup((el,P)=>{
+ el.innerHTML='<div class="zmC"><div class="zmH"><span>🎟 CÓDIGO</span><button class="zmX" id="rdX">✕</button></div><div class="zmInfo">Digite um código de resgate para ganhar prêmios. Cada código só pode ser usado uma vez por jogador e tem número limitado de usos.</div><input class="zmIn" id="rdIn" maxlength="16" autocomplete="off" autocapitalize="characters" placeholder="NATAL26" value="'+esc(rdTxt)+'"><button class="zmGo" id="rdGo">RESGATAR</button><div class="zmMsg" id="rdM"></div></div>';
+ const i=el.querySelector('#rdIn');i.oninput=()=>{rdTxt=norm(i.value).slice(0,16);i.value=rdTxt};
+ i.onkeydown=e=>{if(e.key==='Enter')redeem(P,i.value)};
+ el.querySelector('#rdX').onclick=()=>P.close();el.querySelector('#rdGo').onclick=()=>redeem(P,i.value)});
+
+// ======================= RANKING GLOBAL =======================
+const RK=DB+'/rank';
+const rkPl=m=>['R',m.i,m.n,m.c,m.e,m.l].join('|');
+const cleanN=t=>String(t||'').replace(/[^\p{L}\p{N}_ .\-]/gu,'').trim().slice(0,14);
+const AL='abcdefghijklmnopqrstuvwxyz0123456789';
+function myId(){const s=S();if(!s)return'';if(!/^[a-z0-9]{16}$/.test(s.rankId||'')){let r='';const a=new Uint8Array(16);crypto.getRandomValues(a);for(const x of a)r+=AL[x%36];s.rankId=r;Zm().persist()}return s.rankId}
+let lastSig='',lastT=0,pubBusy=false;
+async function publish(force,hid){if(pubBusy||(!hid&&document.hidden))return;const s=S();if(!s)return;
+ const now=Date.now();if(!force&&now-lastT<15000)return;
+ const id=myId();if(!id)return;
+ let n=cleanN(s.nick)||'Sobrevivente';try{n=cleanN(Zm().chatFilter(n))||'Jogador'}catch(e){}
+ const c=Math.max(0,Math.min(1e10,Math.floor(+s.coins||0))),e=Math.max(0,Math.min(1e5,Math.floor(+s.bw||0))),l=Math.max(1,Math.min(1e4,Math.floor(+s.lvl||1)));
+ const body={i:id,n,c,e,l};
+ if(window.__nkRes&&window.__nkRes(n)){const sg=await adminSig(rkPl(body));if(sg)body.sig=sg;else body.n=n='Jogador'}
+ const sig=[n,c,e,l].join('|');if(!force&&sig===lastSig&&now-lastT<600000)return;
+ pubBusy=true;body.t={'.sv':'timestamp'};
+ try{const r=await fetch(RK+'/'+id+'.json',{method:'PUT',body:JSON.stringify(body),keepalive:!!hid});if(r.ok){lastSig=sig;lastT=Date.now()}else if(r.status!==401&&r.status!==403)lastT=Date.now()}catch(x){}
+ finally{pubBusy=false}}
+const FIELD={c:{t:'💰 Ricos',l:'Mais ricos'},e:{t:'♾ Sem Fim',l:'Recorde Sem Fim'},l:{t:'⭐ Nível',l:'Maior nível'}};
+let rkTab='c',rkBusy=false;const rkCache={};
+async function rkEntries(o){const out=[];
+ for(const id of Object.keys(o||{})){const m=o[id];if(!m||typeof m!=='object'||typeof m.n!=='string'||!Number.isFinite(m.c)||!Number.isFinite(m.e)||!Number.isFinite(m.l))continue;
+  let nm=cleanN(m.n),adm=false;
+  if(window.__nkRes&&window.__nkRes(m.n)){if(m.i===id&&await verify(m,rkPl)){nm='EL_GBZ';adm=true}else nm='Jogador'}
+  out.push({id,n:nm||'Jogador',adm,c:Math.max(0,m.c),e:Math.max(0,m.e),l:Math.max(1,m.l)})}
+ return out}
+async function rkFetch(f){let o=null;
+ try{const r=await fetch(RK+'.json?orderBy='+encodeURIComponent('"'+f+'"')+'&limitToLast=20',{cache:'no-store'});if(r.ok)o=await r.json()}catch(e){}
+ if(o===null){const r=await fetch(RK+'.json',{cache:'no-store'});if(!r.ok)throw new Error('http '+r.status);o=await r.json()}
+ const a=await rkEntries(o);a.sort((x,y)=>y[f]-x[f]||y.l-x.l);return a.slice(0,20)}
+const fv=(f,v)=>f==='c'?fmt(v):f==='e'?v+' hordas':'Nv '+v;
+function rkDraw(el,P){const f=rkTab,me=myId(),s=S()||{},C=rkCache[f];
+ let h='<div class="zmC"><div class="zmH"><span>🏆 RANKING</span><button class="zmX" id="rkX">✕</button></div><div class="rkTabs">'+Object.keys(FIELD).map(k=>'<button data-f="'+k+'"'+(k===f?' class="on"':'')+'>'+FIELD[k].t+'</button>').join('')+'</div><div class="zmInfo" style="margin:0 0 6px">'+FIELD[f].l+' • top 20</div>';
+ if(!C)h+='<div class="zmInfo" style="text-align:center;padding:18px 0">Carregando...</div>';
+ else if(C.err)h+='<div class="zmInfo" style="text-align:center;padding:18px 0;color:#ff9a8a">Não consegui carregar o ranking. Confira a conexão e as regras do Firebase.</div>';
+ else{h+=C.list.length?C.list.map((x,i)=>'<div class="rkRow'+(x.id===me?' me':'')+'"><div class="rkPos">'+(i<3?['🥇','🥈','🥉'][i]:'#'+(i+1))+'</div><div class="rkN">'+(x.adm?'<span class="nkGrad">EL_GBZ</span> 👑':esc(x.n))+'<small>Nv '+x.l+' • Sem Fim '+x.e+' • '+fmt(x.c)+'</small></div><div class="rkV">'+fv(f,x[f])+'</div></div>').join(''):'<div class="zmInfo" style="text-align:center;padding:18px 0">Ninguém no ranking ainda.</div>';
+  if(!C.list.some(x=>x.id===me)){const mv=f==='c'?Math.floor(+s.coins||0):f==='e'?Math.floor(+s.bw||0):Math.floor(+s.lvl||1);h+='<div class="rkMe">Você: '+fv(f,mv)+' — fora do top 20</div>'}}
+ h+='<button class="zmGo" id="rkRf" style="background:#26323d;color:#fff;border-color:#ffffff44;font-size:13px">🔄 ATUALIZAR</button></div>';
+ el.innerHTML=h;
+ el.querySelector('#rkX').onclick=()=>P.close();
+ el.querySelector('#rkRf').onclick=()=>rkLoad(P,true);
+ el.querySelectorAll('.rkTabs button').forEach(b=>b.onclick=()=>{rkTab=b.dataset.f;rkDraw(el,P);rkLoad(P,false)})}
+async function rkLoad(P,force){const f=rkTab,C=rkCache[f];
+ if(!force&&C&&!C.err&&Date.now()-C.t<30000)return;
+ if(rkBusy)return;rkBusy=true;
+ try{await publish(true);try{rkCache[f]={t:Date.now(),list:await rkFetch(f)}}catch(e){rkCache[f]={t:Date.now(),err:1,list:[]}}}
+ finally{rkBusy=false}
+ if(P.el&&rkTab===f)rkDraw(P.el,P)}
+const RKP=popup((el,P)=>{rkDraw(el,P);rkLoad(P,false)});
+
+
+// ======================= CHAT GLOBAL (lobby) =======================
+const CH=DB+'/chat',MU=DB+'/mute';
+const chPl=m=>['T',m.id,m.n,m.m,m.k].join('|'),muPl=m=>['M',m.k,m.until,m.ts].join('|');
+const isAdm=()=>{try{const k=JSON.parse(localStorage.getItem('admBcKey')||'null');return !!(k&&k.d&&k.x===PUB.x&&k.y===PUB.y)}catch(e){return false}};
+async function myName(){const s=S();let n=cleanN(s&&s.nick)||'Sobrevivente';try{n=cleanN(Zm().chatFilter(n))||'Jogador'}catch(e){}return n}
+const cf=t=>{try{return Zm().chatFilter(t)}catch(e){return t}};
+let chList=[],chMute={},chTimer=null,chSend=0;const chVer={};
+const lsg=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lss=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+async function chLoad(){try{
+ const [a,b]=await Promise.all([fetch(CH+'.json?orderBy='+encodeURIComponent('"$key"')+'&limitToLast=40',{cache:'no-store'}),fetch(MU+'.json',{cache:'no-store'})]);
+ if(!a.ok)throw 0;const o=(await a.json())||{},mu={};
+ if(b.ok){const j=(await b.json())||{};for(const k of Object.keys(j)){const m=j[k];
+  if(m&&m.k===k&&typeof m.until==='number'&&typeof m.ts==='number'&&m.until>srv()){const ck=k+m.sig;if(chVer[ck]===undefined)chVer[ck]=await verify(m,muPl);if(chVer[ck])mu[k]=m.until}}}
+ chMute=mu;const L=[];
+ for(const id of Object.keys(o).sort()){const m=o[id];if(!m||typeof m.m!=='string'||typeof m.n!=='string'||typeof m.k!=='string'||mu[m.k])continue;
+  let n=cleanN(m.n),adm=false;
+  if(window.__nkRes&&window.__nkRes(m.n)){m.id=id;if(await verify(m,chPl)){n='EL_GBZ';adm=true}else n='Jogador'}
+  L.push({id,n:n||'Jogador',adm,k:m.k,m:cf(m.m.slice(0,100))})}
+ chList=L;return true}catch(e){return false}}
+function chPaint(el){const box=el.querySelector('#chL');if(!box)return;const stick=box.scrollTop+box.clientHeight>=box.scrollHeight-40,A=isAdm();
+ box.innerHTML=chList.length?chList.map(x=>'<div class="chRow">'+(A?'<span class="chA" data-i="'+x.id+'" data-k="'+esc(x.k)+'" data-n="'+esc(x.n)+'">🔇 🗑</span>':'')+'<b>'+(x.adm?'<span class="nkGrad">EL_GBZ</span> 👑':esc(x.n))+'</b>: '+esc(x.m)+'</div>').join(''):'<div class="zmInfo" style="text-align:center;padding:20px 0">Nenhuma mensagem ainda. Diga oi! 👋</div>';
+ if(stick)box.scrollTop=box.scrollHeight;
+ box.querySelectorAll('.chA').forEach(a=>a.onclick=async e=>{const del=e.offsetX>a.offsetWidth/2||(e.target.textContent||'').length&&false;
+  const id=a.dataset.i,k=a.dataset.k;const r=(prompt('Digite 0 para APAGAR só esta mensagem, ou os minutos para SILENCIAR '+a.dataset.n+' (ex: 60). Use -1 para desfazer o silêncio.','0')||'').trim();if(r==='')return;
+  try{const mi=+r;if(!Number.isFinite(mi))return;
+   if(mi===0){await fetch(CH+'/'+id+'.json',{method:'DELETE'})}
+   else{const ts=Math.floor(srv()),until=mi<0?0:ts+mi*60000,m={k,until,ts},sg=await adminSig(muPl(m));if(!sg)return;m.sig=sg;await fetch(MU+'/'+k+'.json',{method:'PUT',body:JSON.stringify(m)})}
+   chRefresh(el)}catch(x){}})}
+async function chRefresh(el){if(await chLoad()){chPaint(el);if(chList.length)lss('zmChatSeen',chList[chList.length-1].id);chBadge(0)}}
+function chMsg(el,t,er){const m=el.querySelector('#chM');if(m){m.textContent=t;m.className='zmMsg'+(er?' er':'')}}
+async function chPost(el){const inp=el.querySelector('#chIn'),k=window.__pixKey&&window.__pixKey(),now=Date.now();
+ const m=cf(String(inp.value).replace(/\s+/g,' ').trim().slice(0,100));if(!m||!k)return;
+ if(now-chSend<3000)return chMsg(el,'Calma! Espere 3 segundos entre mensagens.',1);
+ if(chMute[k]&&chMute[k]>srv())return chMsg(el,'Você está silenciado pelo ADM.',1);
+ chSend=now;const id=Math.floor(srv()).toString(36)+Math.random().toString(36).slice(2,6);let n=await myName();
+ const body={n,m,k};
+ if(window.__nkRes&&window.__nkRes(n)){body.id=id;const sg=await adminSig(chPl(body));delete body.id;if(sg)body.sig=sg;else body.n=n='Jogador'}
+ body.t={'.sv':'timestamp'};inp.value='';
+ try{const r=await fetch(CH+'/'+id+'.json',{method:'PUT',body:JSON.stringify(body)});if(!r.ok)throw 0;chMsg(el,'');await chRefresh(el)}catch(e){chMsg(el,'Não foi possível enviar.',1)}}
+const CHP=popup((el,P)=>{
+ el.innerHTML='<div class="zmC"><div class="zmH"><span>💬 CHAT GLOBAL</span><button class="zmX" id="chX">✕</button></div><div class="zmInfo" style="margin:4px 0 8px">Conversa com todos os jogadores. Quem abusar é silenciado.</div><div id="chL" style="height:44vh;overflow:auto;border:1px solid #ffffff22;border-radius:10px;padding:6px;background:#0008"></div><div style="display:flex;gap:6px;margin-top:8px"><input id="chIn" class="zmIn" style="margin:0;font-size:15px;letter-spacing:0;text-transform:none;text-align:left" maxlength="100" autocomplete="off" placeholder="Digite sua mensagem..."><button class="zmGo" id="chGo" style="width:auto;margin:0;padding:0 16px">➤</button></div><div class="zmMsg" id="chM"></div></div>';
+ el.querySelector('#chX').onclick=()=>P.close();el.querySelector('#chGo').onclick=()=>chPost(el);
+ el.querySelector('#chIn').onkeydown=e=>{if(e.key==='Enter')chPost(el)};
+ clearInterval(chTimer);chRefresh(el);chTimer=setInterval(()=>chRefresh(el),2500);P.onclose=()=>{clearInterval(chTimer);chTimer=null}});
+let chBtn=null;
+function chBadge(n){if(chBtn)chBtn.innerHTML='<span>💬</span>CHAT'+(n?' 🔴':'')}
+async function chPing(){if(!chBtn||chTimer||document.hidden||!document.body.classList.contains('lobbyOpen'))return;
+ try{const r=await fetch(CH+'.json?orderBy='+encodeURIComponent('"$key"')+'&limitToLast=1',{cache:'no-store'});if(!r.ok)return;const ks=Object.keys((await r.json())||{});if(ks.length&&ks[0]!==lsg('zmChatSeen'))chBadge(1)}catch(e){}}
+
+// ======================= BOSS MUNDIAL =======================
+const BC=DB+'/boss/cur.json',BD=DB+'/bossDmg/';
+const bossPl=m=>['B',m.id,m.ts,m.hp,m.mins,m.rc,m.rb].join('|');
+let WB=null,wbTot=0,wbMine=0,wbPlayers=0,wbAll=[],wbPend=0,wbBusy=false,wbTick=0,wbNamed='';
+const nfm=n=>Math.max(0,Math.floor(+n||0)).toLocaleString('pt-BR');
+const wbLive=()=>!!WB&&srv()<WB.ts+WB.mins*60000&&wbTot<WB.hp;
+const wbMy=()=>window.__pixKey&&window.__pixKey();
+const wbLocalBoss=()=>WB&&infected.find(e=>e.wb===WB.id&&!e.dead);
+const h0=hurtInfected;
+hurtInfected=function(t,amt){if(t&&t.wb&&!t.dead&&WB&&t.wb===WB.id){const b=t.hp,r=h0.apply(this,arguments);const d=Math.max(0,b-t.hp);if(d>0)wbPend+=d;return r}return h0.apply(this,arguments)};
+async function wbPullCur(){try{const r=await fetch(BC,{cache:'no-store'});if(!r.ok)return;const m=await r.json();
+ if(!m||typeof m!=='object')return;const I=Number.isInteger;
+ if(!(I(m.ts)&&I(m.hp)&&m.hp>=100&&m.hp<=1e9&&I(m.mins)&&m.mins>=0&&m.mins<=120&&I(m.rc)&&m.rc>=0&&m.rc<=1e7&&I(m.rb)&&m.rb>=0&&m.rb<=99&&typeof m.id==='string'&&/^[a-z0-9]{3,24}$/.test(m.id)))return;
+ if(WB&&WB.id===m.id&&WB.sig===m.sig)return;
+ if(!await verify(m,bossPl))return;
+ if(m.mins<1){WB=null;return}
+ if(!WB||WB.id!==m.id){wbTot=0;wbMine=0;wbPend=0;wbPlayers=0;wbAll=[];wbNamed='';if(srv()<m.ts+m.mins*60000)toast('🐉 BOSS MUNDIAL apareceu! Toque no aviso vermelho para lutar!')}
+ WB=m}catch(e){}}
+async function wbPullDmg(){try{const r=await fetch(BD+WB.id+'.json',{cache:'no-store'});if(!r.ok)return;const o=(await r.json())||{},k=wbMy(),L=[];let t=0;
+ for(const id of Object.keys(o)){const v=o[id];if(!v||!Number.isFinite(v.d)||v.d<=0)continue;t+=v.d;L.push({k:id,n:cleanN(v.n)||'Jogador',d:v.d})}
+ L.sort((a,b)=>b.d-a.d);wbAll=L;wbTot=t;wbPlayers=L.length;wbMine=o[k]&&Number.isFinite(o[k].d)?o[k].d:0}catch(e){}}
+async function wbFlush(){const k=wbMy();if(!WB||!k||wbPend<1)return;const n=Math.floor(wbPend);wbPend-=n;
+ try{if(wbNamed!==WB.id){await fetch(BD+WB.id+'/'+k+'/n.json',{method:'PUT',body:JSON.stringify(await myName())});wbNamed=WB.id}
+  const r=await fetch(BD+WB.id+'/'+k+'/d.json',{method:'PUT',body:JSON.stringify({'.sv':{increment:n}})});if(!r.ok)throw 0}catch(e){wbPend+=n}}
+function wbLocal(){const b=wbLocalBoss();if(!b)return;
+ if(!wbLive()){if(wbTot>=WB.hp){statSkip++;try{h0(b,b.hp+1)}finally{statSkip--}}else{b.dead=true;b.g.visible=false}return}
+ b.maxHp=WB.hp;b.hp=Math.max(1,WB.hp-wbTot-wbPend);const r=b.hp/b.maxHp;b.fill.scale.x=Math.max(.001,r);b.fill.position.x=-(1-r)*.5}
+function wbClaim(){const s=S(),k=wbMy();if(!s||!WB||wbMine<1)return;s.wbDone=Array.isArray(s.wbDone)?s.wbDone:[];if(s.wbDone.includes(WB.id))return;
+ s.wbDone.push(WB.id);if(s.wbDone.length>30)s.wbDone.shift();                 // marca ANTES de entregar
+ const win=wbTot>=WB.hp,pos=wbAll.findIndex(x=>x.k===k)+1,f=win?1:.3;
+ const c=Math.floor(WB.rc*f*(1+(pos===1?.5:pos===2?.3:pos===3?.15:0))),b=win?WB.rb:0;
+ const parts=grant(c,b,-1);toast('🐉 '+(win?'BOSS DERROTADO!':'O boss fugiu...')+' Seu dano: '+nfm(wbMine)+(pos?' (#'+pos+')':'')+(parts.length?' • Prêmio: '+parts.join(' + '):''));snd()}
+async function wbFinish(){if(!WB||WB.fin)return;WB.fin=1;await wbFlush();await wbPullDmg();wbLocal();wbClaim()}
+function wbJoin(){if(!wbLive())return toast('O boss mundial acabou.');
+ if(wbLocalBoss())return toast('O boss já está na sua arena! Ataque!');
+ if(NET&&NET.on)return toast('Saia da equipe co-op para enfrentar o boss.');
+ const lob=document.body.classList.contains('lobbyOpen');
+ if(!lob&&!(window.__ZMevt&&window.__ZMevt.alive()))return toast('Volte ao mapa para enfrentar o boss.');
+ const go=()=>{if(!WB||!wbLive())return;const snap=new Set(infected.filter(e=>!e.dead&&e.type==='boss')),a=Math.random()*6.283,r=18+Math.random()*6;
+  spawnAt(player.position.x+Math.cos(a)*r,player.position.z+Math.sin(a)*r,'boss');
+  const b=infected.find(e=>!e.dead&&e.type==='boss'&&!snap.has(e));if(!b)return;
+  b.wb=WB.id;b.maxHp=WB.hp;b.hp=Math.max(1,WB.hp-wbTot-wbPend);toast('🐉 O BOSS MUNDIAL chegou! Derrube-o junto com todo mundo!')};
+ if(lob){try{enterCombat()}catch(e){return}setTimeout(go,700)}else go()}
+const wbEl=document.createElement('div');wbEl.id='wbBar';wbEl.innerHTML='<div class="wbT"></div><div class="wbF"><i></i></div><small></small>';document.body.appendChild(wbEl);wbEl.onclick=wbJoin;
+function wbPaint(){if(!WB||(!wbLive()&&srv()>WB.ts+WB.mins*60000+60000)){wbEl.classList.remove('on');return}
+ const live=wbLive(),rem=Math.max(0,WB.hp-wbTot),t=Math.max(0,WB.ts+WB.mins*60000-srv()),mm=Math.floor(t/60000),ss=Math.floor(t%60000/1000);
+ wbEl.classList.add('on');wbEl.querySelector('.wbT').textContent=live?'🐉 BOSS MUNDIAL • '+nfm(rem)+' / '+nfm(WB.hp)+' • ⏱ '+String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0'):(wbTot>=WB.hp?'🐉 BOSS MUNDIAL DERROTADO!':'🐉 O boss fugiu...');
+ wbEl.querySelector('.wbF i').style.width=(rem/WB.hp*100)+'%';
+ wbEl.querySelector('small').textContent=live?(wbLocalBoss()?'':'TOQUE PARA LUTAR • ')+'👥 '+wbPlayers+' • Seu dano: '+nfm(wbMine+wbPend)+(wbAll.length?' • 🥇 '+wbAll[0].n+' '+nfm(wbAll[0].d):''):'Seu dano: '+nfm(wbMine)}
+async function wbLoop(){if(document.hidden||wbBusy)return;wbBusy=true;
+ try{if(wbTick++%3===0)await wbPullCur();
+  if(WB){await wbFlush();await wbPullDmg();wbLocal();if(!wbLive())await wbFinish()}wbPaint()}catch(e){}finally{wbBusy=false}}
+setInterval(wbLoop,3000);setTimeout(wbLoop,3500);setInterval(()=>{if(WB&&!document.hidden)wbPaint()},1000);
+setInterval(chPing,20000);
+
+// ---------- publicação automática + botões no menu do lobby ----------
+setTimeout(()=>publish(true),5000);setInterval(()=>publish(false),20000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)publish(false,true)});
+function addMenu(){const m=document.getElementById('hamMenu');if(!m)return false;if(m.querySelector('#hmRank'))return true;
+ const mkB=(id,ic,t,fn)=>{const b=document.createElement('button');b.id=id;b.innerHTML='<span>'+ic+'</span>'+t;b.onclick=()=>{m.classList.remove('open');fn()};return b};
+ const ref=m.children[1]||null;
+ m.insertBefore(mkB('hmRank','🏆','RANKING',()=>RKP.open()),ref);
+ m.insertBefore(mkB('hmCode','🎟','CÓDIGO',()=>RD.open()),ref);
+ chBtn=mkB('hmChat','💬','CHAT',()=>CHP.open());m.insertBefore(chBtn,ref);chPing();return true}
+if(!addMenu()){const t=setInterval(()=>{if(addMenu())clearInterval(t)},500)}
 })();
 </script>
 
