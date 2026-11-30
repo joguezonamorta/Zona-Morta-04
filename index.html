@@ -3701,6 +3701,14 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-lastT)
   else{const ev=pickEv();if(ev)startEv(ev);cool=nextCool()}}}
 requestAnimationFrame(tick);
 window.__ZMevt={alive,endAll:()=>{endAll();clearMets()},catalog:EV.map(e=>({id:e.id,i:e.i,n:e.n,c:e.c})),manual:false,mq:false,force:false,test:()=>enterTest(),exit:()=>exitTest(),list:EV.map(e=>e.id),trigger:id=>{const ev=EV.find(e=>e.id===id);if(!ev)return false;startEv(ev);return true},snap,get active(){return act.map(c=>c.ev.id)}};
+/* ponte do BOSS MUNDIAL: expõe só o necessário do closure para o bloco de rede */
+window.__ZMwb={dmg:null,
+ get list(){return infected},get pos(){return player.position},
+ spawn:(x,z)=>{const b=spawnAt(x,z,'boss');if(b)b.wb=undefined;return b},
+ enter:()=>enterCombat(),bar:b=>setBar(b)};
+{const h=hurtInfected;
+ hurtInfected=function(t,amt){if(t&&t.wb&&!t.dead&&window.__ZMwb.dmg){const b=t.hp,r=h.apply(this,arguments),d=Math.max(0,b-t.hp);if(d>0)window.__ZMwb.dmg(t,d);return r}return h.apply(this,arguments)};
+ window.__ZMwb.finish=b=>{statSkip++;try{h(b,b.hp+1)}finally{statSkip--}}}
 
 // ---------- recompensa de fim de evento: 5 Mega Caixas + $8000 p/ quem está online ----------
 const RW_BOX=5,RW_COINS=8000;
@@ -5161,6 +5169,7 @@ window.__pixKey=myKey;if(S()){myKey();setTimeout(reg,1500);listen()}
 .rkN small{display:block;color:#b5ad8c;font-size:10px;font-weight:600}
 .rkV{font-weight:900;color:#ffd66b;font-size:15px}
 .rkMe{margin-top:10px;padding:10px;border-radius:10px;background:#ffd66b1c;border:1px solid #ffd66b66;font-size:12px;text-align:center;color:#ffe9a0;font-weight:700}
+#hamBtn.chNew::after{content:'';position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#e02a2a;border:2px solid #fff}
 #schedCd{display:none;margin:8px 0 0;padding:7px 10px;border-radius:10px;background:#6ac8ff1c;border:1px solid #6ac8ff66;color:#9fe0ff;font:800 11px/1.3 Arial,sans-serif;letter-spacing:.4px}
 body.lobbyOpen #schedCd.on{display:block}
 #schedCd.soon{background:#ff8a2a2a;border-color:#ffb06a;color:#ffd0a0;animation:adP 1.2s infinite}
@@ -5319,6 +5328,7 @@ function chPaint(el){const box=el.querySelector('#chL');if(!box)return;const sti
    if(mi===0){await fetch(CH+'/'+id+'.json',{method:'DELETE'})}
    else{const ts=Math.floor(srv()),until=mi<0?0:ts+mi*60000,m={k,until,ts},sg=await adminSig(muPl(m));if(!sg)return;m.sig=sg;await fetch(MU+'/'+k+'.json',{method:'PUT',body:JSON.stringify(m)})}
    chRefresh(el)}catch(x){}})}
+async function chPrune(){try{const lim=(Math.floor(srv())-864e5).toString(36);const r=await fetch(CH+'.json?orderBy='+encodeURIComponent('"$key"')+'&endAt='+encodeURIComponent('"'+lim+'"')+'&limitToFirst=30',{cache:'no-store'});if(!r.ok)return;const o=(await r.json())||{};for(const id of Object.keys(o))fetch(CH+'/'+id+'.json',{method:'DELETE'}).catch(()=>{})}catch(e){}}
 async function chRefresh(el){if(await chLoad()){chPaint(el);if(chList.length)lss('zmChatSeen',chList[chList.length-1].id);chBadge(0)}}
 function chMsg(el,t,er){const m=el.querySelector('#chM');if(m){m.textContent=t;m.className='zmMsg'+(er?' er':'')}}
 async function chPost(el){const inp=el.querySelector('#chIn'),k=window.__pixKey&&window.__pixKey(),now=Date.now();
@@ -5329,14 +5339,14 @@ async function chPost(el){const inp=el.querySelector('#chIn'),k=window.__pixKey&
  const body={n,m,k};
  if(window.__nkRes&&window.__nkRes(n)){body.id=id;const sg=await adminSig(chPl(body));delete body.id;if(sg)body.sig=sg;else body.n=n='Jogador'}
  body.t={'.sv':'timestamp'};inp.value='';
- try{const r=await fetch(CH+'/'+id+'.json',{method:'PUT',body:JSON.stringify(body)});if(!r.ok)throw 0;chMsg(el,'');await chRefresh(el)}catch(e){chMsg(el,'Não foi possível enviar.',1)}}
+ try{const r=await fetch(CH+'/'+id+'.json',{method:'PUT',body:JSON.stringify(body)});if(!r.ok)throw 0;chMsg(el,'');if(Math.random()<.1)chPrune();await chRefresh(el)}catch(e){chMsg(el,'Não foi possível enviar.',1)}}
 const CHP=popup((el,P)=>{
  el.innerHTML='<div class="zmC"><div class="zmH"><span>💬 CHAT GLOBAL</span><button class="zmX" id="chX">✕</button></div><div class="zmInfo" style="margin:4px 0 8px">Conversa com todos os jogadores. Quem abusar é silenciado.</div><div id="chL" style="height:44vh;overflow:auto;border:1px solid #ffffff22;border-radius:10px;padding:6px;background:#0008"></div><div style="display:flex;gap:6px;margin-top:8px"><input id="chIn" class="zmIn" style="margin:0;font-size:15px;letter-spacing:0;text-transform:none;text-align:left" maxlength="100" autocomplete="off" placeholder="Digite sua mensagem..."><button class="zmGo" id="chGo" style="width:auto;margin:0;padding:0 16px">➤</button></div><div class="zmMsg" id="chM"></div></div>';
  el.querySelector('#chX').onclick=()=>P.close();el.querySelector('#chGo').onclick=()=>chPost(el);
  el.querySelector('#chIn').onkeydown=e=>{if(e.key==='Enter')chPost(el)};
  clearInterval(chTimer);chRefresh(el);chTimer=setInterval(()=>chRefresh(el),2500);P.onclose=()=>{clearInterval(chTimer);chTimer=null}});
 let chBtn=null;
-function chBadge(n){if(chBtn)chBtn.innerHTML='<span>💬</span>CHAT'+(n?' 🔴':'')}
+function chBadge(n){if(chBtn)chBtn.innerHTML='<span>💬</span>CHAT'+(n?' 🔴':'');const hb=document.getElementById('hamBtn');if(hb)hb.classList.toggle('chNew',!!n)}
 async function chPing(){if(!chBtn||chTimer||document.hidden||!document.body.classList.contains('lobbyOpen'))return;
  try{const r=await fetch(CH+'.json?orderBy='+encodeURIComponent('"$key"')+'&limitToLast=1',{cache:'no-store'});if(!r.ok)return;const ks=Object.keys((await r.json())||{});if(ks.length&&ks[0]!==lsg('zmChatSeen'))chBadge(1)}catch(e){}}
 
@@ -5347,9 +5357,9 @@ let WB=null,wbTot=0,wbMine=0,wbPlayers=0,wbAll=[],wbPend=0,wbBusy=false,wbTick=0
 const nfm=n=>Math.max(0,Math.floor(+n||0)).toLocaleString('pt-BR');
 const wbLive=()=>!!WB&&srv()<WB.ts+WB.mins*60000&&wbTot<WB.hp;
 const wbMy=()=>window.__pixKey&&window.__pixKey();
-const wbLocalBoss=()=>WB&&infected.find(e=>e.wb===WB.id&&!e.dead);
-const h0=hurtInfected;
-hurtInfected=function(t,amt){if(t&&t.wb&&!t.dead&&WB&&t.wb===WB.id){const b=t.hp,r=h0.apply(this,arguments);const d=Math.max(0,b-t.hp);if(d>0)wbPend+=d;return r}return h0.apply(this,arguments)};
+const WX=()=>window.__ZMwb||{};
+const wbLocalBoss=()=>WB&&(WX().list||[]).find(e=>e.wb===WB.id&&!e.dead);
+if(window.__ZMwb)window.__ZMwb.dmg=(t,d)=>{if(WB&&t.wb===WB.id)wbPend+=d};
 async function wbPullCur(){try{const r=await fetch(BC,{cache:'no-store'});if(!r.ok)return;const m=await r.json();
  if(!m||typeof m!=='object')return;const I=Number.isInteger;
  if(!(I(m.ts)&&I(m.hp)&&m.hp>=100&&m.hp<=1e9&&I(m.mins)&&m.mins>=0&&m.mins<=120&&I(m.rc)&&m.rc>=0&&m.rc<=1e7&&I(m.rb)&&m.rb>=0&&m.rb<=99&&typeof m.id==='string'&&/^[a-z0-9]{3,24}$/.test(m.id)))return;
@@ -5365,8 +5375,8 @@ async function wbFlush(){const k=wbMy();if(!WB||!k||wbPend<1)return;const n=Math
  try{if(wbNamed!==WB.id){await fetch(BD+WB.id+'/'+k+'/n.json',{method:'PUT',body:JSON.stringify(await myName())});wbNamed=WB.id}
   const r=await fetch(BD+WB.id+'/'+k+'/d.json',{method:'PUT',body:JSON.stringify({'.sv':{increment:n}})});if(!r.ok)throw 0}catch(e){wbPend+=n}}
 function wbLocal(){const b=wbLocalBoss();if(!b)return;
- if(!wbLive()){if(wbTot>=WB.hp){statSkip++;try{h0(b,b.hp+1)}finally{statSkip--}}else{b.dead=true;b.g.visible=false}return}
- b.maxHp=WB.hp;b.hp=Math.max(1,WB.hp-wbTot-wbPend);const r=b.hp/b.maxHp;b.fill.scale.x=Math.max(.001,r);b.fill.position.x=-(1-r)*.5}
+ if(!wbLive()){const id=b.wb;b.wb=undefined;if(wbTot>=WB.hp){WX().finish(b)}else{b.dead=true;b.g.visible=false}return}
+ b.maxHp=WB.hp;b.hp=Math.max(1,WB.hp-wbTot-wbPend);WX().bar(b)}
 function wbClaim(){const s=S(),k=wbMy();if(!s||!WB||wbMine<1)return;s.wbDone=Array.isArray(s.wbDone)?s.wbDone:[];if(s.wbDone.includes(WB.id))return;
  s.wbDone.push(WB.id);if(s.wbDone.length>30)s.wbDone.shift();                 // marca ANTES de entregar
  const win=wbTot>=WB.hp,pos=wbAll.findIndex(x=>x.k===k)+1,f=win?1:.3;
@@ -5375,14 +5385,12 @@ function wbClaim(){const s=S(),k=wbMy();if(!s||!WB||wbMine<1)return;s.wbDone=Arr
 async function wbFinish(){if(!WB||WB.fin)return;WB.fin=1;await wbFlush();await wbPullDmg();wbLocal();wbClaim()}
 function wbJoin(){if(!wbLive())return toast('O boss mundial acabou.');
  if(wbLocalBoss())return toast('O boss já está na sua arena! Ataque!');
- if(NET&&NET.on)return toast('Saia da equipe co-op para enfrentar o boss.');
+ if(Zm().NET&&Zm().NET.on)return toast('Saia da equipe co-op para enfrentar o boss.');
  const lob=document.body.classList.contains('lobbyOpen');
  if(!lob&&!(window.__ZMevt&&window.__ZMevt.alive()))return toast('Volte ao mapa para enfrentar o boss.');
- const go=()=>{if(!WB||!wbLive())return;const snap=new Set(infected.filter(e=>!e.dead&&e.type==='boss')),a=Math.random()*6.283,r=18+Math.random()*6;
-  spawnAt(player.position.x+Math.cos(a)*r,player.position.z+Math.sin(a)*r,'boss');
-  const b=infected.find(e=>!e.dead&&e.type==='boss'&&!snap.has(e));if(!b)return;
-  b.wb=WB.id;b.maxHp=WB.hp;b.hp=Math.max(1,WB.hp-wbTot-wbPend);toast('🐉 O BOSS MUNDIAL chegou! Derrube-o junto com todo mundo!')};
- if(lob){try{enterCombat()}catch(e){return}setTimeout(go,700)}else go()}
+ const go=()=>{if(!WB||!wbLive()||!WX().spawn)return;const a=Math.random()*6.283,r=18+Math.random()*6,pp=WX().pos,b=WX().spawn(pp.x+Math.cos(a)*r,pp.z+Math.sin(a)*r);if(!b)return;
+  b.wb=WB.id;b.maxHp=WB.hp;b.hp=Math.max(1,WB.hp-wbTot-wbPend);WX().bar(b);toast('🐉 O BOSS MUNDIAL chegou! Derrube-o junto com todo mundo!')};
+ if(lob){try{WX().enter()}catch(e){return}setTimeout(go,700)}else go()}
 const wbEl=document.createElement('div');wbEl.id='wbBar';wbEl.innerHTML='<div class="wbT"></div><div class="wbF"><i></i></div><small></small>';document.body.appendChild(wbEl);wbEl.onclick=wbJoin;
 function wbPaint(){if(!WB||(!wbLive()&&srv()>WB.ts+WB.mins*60000+60000)){wbEl.classList.remove('on');return}
  const live=wbLive(),rem=Math.max(0,WB.hp-wbTot),t=Math.max(0,WB.ts+WB.mins*60000-srv()),mm=Math.floor(t/60000),ss=Math.floor(t%60000/1000);
@@ -5391,7 +5399,7 @@ function wbPaint(){if(!WB||(!wbLive()&&srv()>WB.ts+WB.mins*60000+60000)){wbEl.cl
  wbEl.querySelector('small').textContent=live?(wbLocalBoss()?'':'TOQUE PARA LUTAR • ')+'👥 '+wbPlayers+' • Seu dano: '+nfm(wbMine+wbPend)+(wbAll.length?' • 🥇 '+wbAll[0].n+' '+nfm(wbAll[0].d):''):'Seu dano: '+nfm(wbMine)}
 async function wbLoop(){if(document.hidden||wbBusy)return;wbBusy=true;
  try{if(wbTick++%3===0)await wbPullCur();
-  if(WB){await wbFlush();await wbPullDmg();wbLocal();if(!wbLive())await wbFinish()}wbPaint()}catch(e){}finally{wbBusy=false}}
+  if(WB&&!(WB.fin&&srv()>WB.ts+WB.mins*60000+90000)){await wbFlush();await wbPullDmg();wbLocal();if(!wbLive())await wbFinish()}wbPaint()}catch(e){}finally{wbBusy=false}}
 setInterval(wbLoop,3000);setTimeout(wbLoop,3500);setInterval(()=>{if(WB&&!document.hidden)wbPaint()},1000);
 setInterval(chPing,20000);
 
