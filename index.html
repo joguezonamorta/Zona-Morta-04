@@ -459,6 +459,7 @@ const sun=new THREE.DirectionalLight(0xffe4bd,1.25);sun.position.set(-20,35,15);
 const matC={},geoC={};const mat=(c)=>matC[c]||(matC[c]=new THREE.MeshStandardMaterial({color:c,roughness:1}));const geo=(a,b,c)=>{const k=a+'_'+b+'_'+c;return geoC[k]||(geoC[k]=new THREE.BoxGeometry(a,b,c))};
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(320,320),(()=>{const m=mat(0x596451).clone();m.color.setHex(0xe6edf2);return m})());ground.rotation.x=-Math.PI/2;ground.position.y=-.6;scene.add(ground);
 const grid=new THREE.Object3D();grid.visible=false;scene.add(grid);
+const PRICES={med:30,ammo:20,bat:30,dmg:80,rifle:150,shot:250,cosmic:3000,katana:2500,chain:2000};
 const solids=[],structs=[];let tagList=null,TOFF=0;
 function box(x,y,z,sx,sy,sz,color){let m=new THREE.Mesh(geo(sx,sy,sz),mat(color));m.position.set(x,y+TOFF,z);scene.add(m);m.castShadow=sy>=.5;m.receiveShadow=true;if(sy>=1&&y-sy/2<.5){const so={x,z,hx:sx/2,hz:sz/2,h:y+sy/2+TOFF,off:false};solids.push(so);m.userData.solid=so}if(tagList)tagList.push(m);return m}
 const BLD=[[-12,-12,12,10],[13,-19,10,13],[-40,-30,14,12],[30,10,10,8],[-30,25,12,10],[42,-38,12,10],[-58,-8,10,10],[56,28,12,10],[8,42,14,10],[-52,-52,12,10],[50,-10,10,8],[95,-55,12,10],[-100,-60,12,10],[-95,70,14,12],[105,70,12,10],[0,-100,14,10],[-90,5,10,10],[75,-90,10,10]];
@@ -1499,7 +1500,7 @@ function updateDaily(){dailyCheck();const q=save.dq,D=DAILY[q.i],ms=Math.max(0,q
 function updateXpHud(){
  const q=k=>document.querySelector(k);
  q('#lvl').textContent=save.lvl+(spFree()>0?' ✚'+spFree():'');q('#coins').textContent=save.coins;q('#xpfill').style.width=Math.min(100,save.xp/(save.lvl*100)*100)+'%';
- {const mi=q('#mercInfo');if(mi)try{mi.textContent=mercPresent()?'🛒 Dia '+dayNo()+' • O mercador ambulante está no mapa!':'🛒 Dia '+dayNo()+' • O mercador volta em '+mercNext()+' dia(s) do jogo'}catch(e){}}q('#lobbyCoins').textContent=save.coins;q('#lobbyLvl').textContent=save.lvl;{const bb=document.querySelector('#buyBat');if(bb)bb.textContent='🔋 PILHA — $30 (você tem '+(save.bat||0)+')';try{updFlashBtn()}catch(e){}try{sortShop()}catch(e){}const mb=document.querySelector('#motoBtn');if(mb){mb.style.display=anyVeh()?'':'none';mb.textContent=VEHS[curV].b}vehLabels()}q('#lobbyRecord').textContent='RECORDE SEM FIM: '+(save.bw?save.bw+' hordas':'—');q('#wavesRecord').textContent='Recorde: '+(save.bw?save.bw+' hordas':'—');q('#buyDmg').textContent=save.dmg>=10?'DANO MÁXIMO':'UPGRADE DE DANO — $'+(80+save.dmg*60);
+ {const mi=q('#mercInfo');if(mi)try{mi.textContent=mercPresent()?'🛒 Dia '+dayNo()+' • O mercador ambulante está no mapa!':'🛒 Dia '+dayNo()+' • O mercador volta em '+mercNext()+' dia(s) do jogo'}catch(e){}}q('#lobbyCoins').textContent=save.coins;q('#lobbyLvl').textContent=save.lvl;{const bb=document.querySelector('#buyBat');if(bb)bb.textContent='🔋 PILHA — $30 (você tem '+(save.bat||0)+')';try{updFlashBtn()}catch(e){}try{sortShop()}catch(e){}const mb=document.querySelector('#motoBtn');if(mb){mb.style.display=anyVeh()?'':'none';mb.textContent=VEHS[curV].b}vehLabels()}q('#lobbyRecord').textContent='RECORDE SEM FIM: '+(save.bw?save.bw+' hordas':'—');q('#wavesRecord').textContent='Recorde: '+(save.bw?save.bw+' hordas':'—');q('#buyDmg').textContent=save.dmg>=10?'DANO MÁXIMO':'UPGRADE DE DANO — $'+(PRICES.dmg+save.dmg*60);
  q('#menuStats').textContent='Nível '+save.lvl+' • $'+save.coins+' • Recorde: '+save.best+' abates • Sem Fim: '+(save.bw||0)+' hordas';
 }
 function gainXp(t){
@@ -1517,9 +1518,9 @@ function buy(cost,fn,msg){cost=Math.round(cost*(window.__ZNp||1));
  save.coins-=cost;fn();persist();updateXpHud();m.textContent=msg;
  document.querySelector('#lobbyMed').textContent=medCount;document.querySelector('#lobbyAmmo').textContent=reserve;updateSupplyHud();
 }
-document.querySelector('#buyMed').onclick=()=>buy(30,()=>medCount++,'Kit comprado!');
-document.querySelector('#buyAmmo').onclick=()=>buy(20,()=>reserve+=24,'+24 munições!');
-document.querySelector('#buyDmg').onclick=()=>{if(save.dmg>=10){document.querySelector('#shopMsg').textContent='Dano no máximo!';return}buy(80+save.dmg*60,()=>save.dmg++,'Dano +8 permanente!')};
+document.querySelector('#buyMed').onclick=()=>buy(PRICES.med,()=>medCount++,'Kit comprado!');
+document.querySelector('#buyAmmo').onclick=()=>buy(PRICES.ammo,()=>reserve+=24,'+24 munições!');
+document.querySelector('#buyDmg').onclick=()=>{if(save.dmg>=10){document.querySelector('#shopMsg').textContent='Dano no máximo!';return}buy(PRICES.dmg+save.dmg*60,()=>save.dmg++,'Dano +8 permanente!')};
 let shakeT=0,shakeA=0,muzzleT=0,hitMarkT=0,dojoOn=false,tstOn=false,waveMode=false,flashT=0,inHome=false,matchT=0,bagOpen=false,shopInGame=false,fireHeld=false,hurtT=0,stepT=0,fr=0,wave=1,wi=0,AC=null,amb=false;
 const WEAPONS=[{n:'PISTOLA DE ENERGIA',dmg:35,cd:.24,mag:12,cone:.88,range:14},{n:'RIFLE DE PULSO',dmg:20,cd:.1,mag:30,cone:.93,range:18,auto:1},{n:'ESCOPETA IÔNICA',dmg:30,cd:.8,mag:6,cone:.75,range:9,multi:1},
  {n:'REVÓLVER DE PLASMA',dmg:90,cd:.55,mag:6,cone:.9,range:18},
@@ -1546,7 +1547,8 @@ const WEAPONS=[{n:'PISTOLA DE ENERGIA',dmg:35,cd:.24,mag:12,cone:.88,range:14},{
  {n:'MÍSSIL TELEGUIADO',sh:'MÍSSIL',dmg:220,cd:2,mag:4,cone:2,range:0,guid:'missile'},
  {n:'ESFERA GRAVITACIONAL',sh:'GRAVIDADE',dmg:100,cd:2.5,mag:3,cone:2,range:0,guid:'grav'},
  {n:'AK-47 DE NATAL',sh:'AK NATAL',dmg:16,cd:.085,mag:40,cone:.9,range:16,auto:1,snow:1}];
-while(save.w.length<WEAPONS.length)save.w.push(0);for(let i=14;i<WEAPONS.length;i++)save.w[i]=1; // TESTE: armas novas liberadas
+while(save.w.length<WEAPONS.length)save.w.push(0);
+if(!save.wClean1){for(let i=14;i<WEAPONS.length;i++)save.w[i]=0;if(Array.isArray(save.wo))save.wo=save.wo.filter(i=>i<14);save.wClean1=1;try{localStorage.setItem(SAVE,JSON.stringify(save))}catch(e){}} // limpeza única: remove as armas novas que o modo teste liberou
 // ===== POSES DE SEGURAR ARMAS (player local + avatares online) =====
 // aR/aL = rotação [x,y,z] dos braços; lz = abertura das pernas; lx = escalonamento [esq,dir]; gx = inclinação da arma; hp = posição na mão; gz = recuo p/ o cabo ficar na mão
 const WPOSE={
@@ -1863,7 +1865,7 @@ function hurtInfected(t,amt){if(t.dummy)return dummyHit(t,amt);if(!netHit)t.by=n
 function equip(){setGunModel();reloadT=0;reserve+=ammo;ammo=0;document.querySelector('#wname').textContent=WEAPONS[wi].n;updateSupplyHud();document.querySelector('#lobbyAmmo').textContent=reserve}
 function cycleWeapon(){const o=wOrder(),n=o[(Math.max(0,o.indexOf(wi))+1)%o.length];wi=n;equip();sfx(300,.1,'square',.06);show(WEAPONS[wi].n)}
 function buyW(i,cost){if(save.w[i]){wi=i;equip();document.querySelector('#shopMsg').textContent='Equipada!';return}buy(cost,()=>{save.w[i]=1;wi=i;equip()},'Arma comprada e equipada!')}
-document.querySelector('#buyRifle').onclick=()=>buyW(1,150);document.querySelector('#buyShot').onclick=()=>buyW(2,250);document.querySelector('#buyCosmic').onclick=()=>buyW(8,3000);document.querySelector('#buyKatana').onclick=()=>buyW(9,2500);document.querySelector('#buyChain').onclick=()=>buyW(13,CHAIN_PRICE);document.querySelector('#buyBat').onclick=()=>buy(30,()=>{save.bat=(save.bat||0)+1},'Pilha comprada! Ela entra sozinha quando a atual acabar.');document.querySelector('#buyMoto').onclick=()=>buyV('moto');
+document.querySelector('#buyRifle').onclick=()=>buyW(1,PRICES.rifle);document.querySelector('#buyShot').onclick=()=>buyW(2,PRICES.shot);document.querySelector('#buyCosmic').onclick=()=>buyW(8,PRICES.cosmic);document.querySelector('#buyKatana').onclick=()=>buyW(9,PRICES.katana);document.querySelector('#buyChain').onclick=()=>buyW(13,PRICES.chain);document.querySelector('#buyBat').onclick=()=>buy(PRICES.bat,()=>{save.bat=(save.bat||0)+1},'Pilha comprada! Ela entra sozinha quando a atual acabar.');document.querySelector('#buyMoto').onclick=()=>buyV('moto');
 ground.receiveShadow=true;player.traverse(o=>{if(o.isMesh)o.castShadow=true});
 const q$=k=>document.querySelector(k),bag=q$('#bagScreen');
 function bagRefresh(msg){q$('#bagInfo').innerHTML='Kits médicos: <b>'+medCount+'</b><br>Munição: <b>'+ammo+' / '+reserve+'</b><br>Suprimentos: <b>'+loot+'</b><br>Moedas: <b>$'+save.coins+'</b> • Nível <b>'+save.lvl+'</b>'+(msg?'<br><i>'+msg+'</i>':'');
@@ -3326,7 +3328,7 @@ const homeSky=new THREE.MeshBasicMaterial({color:0x89958b,fog:false});
  homeG.userData={bed:[-3.7,-3.55],ward:[4.5,-3.8],safe:[3.9,3.9]};
 })();
 // ===== SKINS =====
-const SKINS=[{n:'Sobrevivente'},{n:'Militar'},{n:'Comando'},{n:'Médico'},{n:'Ninja'},{n:'Ouro'},{n:'Neon'},{n:'Alien'},{n:'Praiano'},{n:'Infectado'},{n:'Caseiro'},{n:'Diamantada'}];
+const SKINS=[{n:'Sobrevivente'},{n:'Militar'},{n:'Comando'},{n:'Médico'},{n:'Ninja'},{n:'Ouro'},{n:'Neon'},{n:'Alien'},{n:'Praiano'},{n:'Infectado'},{n:'Caseiro'},{n:'Diamantada'},{n:'Soldado Natalino'},{n:'Papai Noel'},{n:'Elfo'}];
 const SKNIL=[[0,0,0,.001,.001,.001,0]];
 const skLum=h=>((h>>16&255)*.3+(h>>8&255)*.59+(h&255)*.11)/255;
 const skTone=(L,base,a,b)=>L.map(q=>{const c=q.slice();c[6]=shade(base,Math.min(1.6,(a===undefined?.4:a)+skLum(c[6])*(b===undefined?1.5:b)));return c});
@@ -3343,6 +3345,8 @@ function skDef(){return{B:torsoParts(),H:headParts(),Hm:helmetParts(),Pk:packPar
 function skFace(sk,hair,eyes){const L=[[0,0,0,.46,.46,.46,sk],[0,-.02,.255,.07,.1,.06,shade(sk,.88)],[-.1,.1,.235,.1,.03,.02,hair],[.1,.1,.235,.1,.03,.02,hair],[-.245,0,0,.04,.1,.08,sk],[.245,0,0,.04,.1,.08,sk],[0,-.14,.235,.14,.04,.01,0x8a4a3a]];
  if(eyes){L.push([-.1,.03,.235,.05,.05,.01,0x1a1a1a],[.1,.03,.235,.05,.05,.01,0x1a1a1a])}return L}
 function skHair(c){return[[0,.2,0,.5,.12,.5,c],[0,.08,-.22,.48,.3,.08,c],[-.25,.1,0,.04,.16,.4,c],[.25,.1,0,.04,.16,.4,c],[0,.24,.1,.3,.06,.3,shade(c,1.2)]]}
+// gorro de Natal (usado nas skins 12 e 13): faixa branca, corpo vermelho caindo para trás e pompom
+function skXHat(){const R=0xc4262e,R2=0xa81d25,W=0xf4f4f4;return[[0,.2,0,.54,.1,.54,W],[0,.31,-.01,.46,.12,.46,R],[0,.41,-.05,.36,.1,.38,R2],[0,.47,-.14,.24,.1,.22,R],[0,.44,-.26,.17,.1,.16,R2],[0,.36,-.35,.14,.12,.13,R],[0,.26,-.4,.17,.17,.17,W]]}
 function skSpec(i){const S=skDef();
  switch(i){
  case 1:{skAll(S,(L,k)=>k==='H'?skRc(L,{0x28332c:0x4a5530,0x3a4a3e:0x4a5530}):skTone(L,0x6b7440,.35,1.4));
@@ -3398,8 +3402,57 @@ function skSpec(i){const S=skDef();
   S.AL.push([0,-.3,0,.22,.04,.24,D2]);S.AR.push([0,-.3,0,.22,.04,.24,D2]);
   S.LL.push([0,-.2,0,.28,.04,.3,D2]);S.LR.push([0,-.2,0,.28,.04,.3,D2]);
   S.dia=1;break}
+ case 12:{const RD=0xc4262e,GR=0x1f7a3a,GR2=0x15592a,W=0xf4f4f4,SK=0xc19372,OL=0x4a5530,OL2=0x2e3a22,BK=0x1c1c1c;
+  S.B=[[0,0,0,.76,1.0,.42,RD],[0,.3,0,.79,.14,.45,GR],[0,-.05,0,.79,.14,.45,GR],
+   [0,.12,.225,.16,.04,.02,W],[0,.12,.225,.04,.16,.02,W],[0,.12,.225,.12,.04,.02,W,0,0,.785],[0,.12,.225,.12,.04,.02,W,0,0,-.785],
+   [0,-.22,.225,.5,.18,.02,GR2],[-.07,.42,.225,.03,.18,.02,W],[.07,.42,.225,.03,.18,.02,W],
+   [0,.55,0,.4,.12,.32,GR2],[0,.52,-.15,.5,.2,.22,GR],[0,-.46,0,.8,.1,.44,GR2]];
+  S.H=skFace(SK,0x3a2a1a,true).concat(skHair(0x3a2616),skXHat());S.Hm=null;S.V=null;
+  S.Pk=skTone(S.Pk,OL,.35,1.3);
+  const ar=()=>[[0,-.1,0,.25,.26,.27,RD],[0,-.22,0,.27,.07,.29,GR],[0,-.3,0,.23,.18,.25,RD],[0,-.5,0,.2,.3,.22,RD],[0,-.6,0,.23,.07,.25,GR2],[0,-.72,0,.2,.12,.22,BK]];
+  S.AL=ar();S.AR=ar();
+  const lg=()=>[[0,-.2,0,.27,.42,.29,OL],[0,-.12,.15,.2,.1,.02,OL2],[0,-.36,0,.29,.06,.31,W],[0,-.41,0,.25,.1,.27,BK],[0,-.44,.05,.26,.1,.33,0x1e1e1e],[0,-.495,.05,.28,.03,.35,0x0b0b0b]];
+  S.LL=lg();S.LR=lg();break}
+ case 13:{const RD=0xc9252c,W=0xf6f6f6,BK=0x151515,GD=0xe0b030,SK=0xe8b896;
+  S.B=[[0,0,0,.84,1.0,.5,RD],[0,-.12,0,.88,.46,.54,RD],[0,.02,.275,.16,.98,.02,W],
+   [0,.34,.29,.06,.06,.02,BK],[0,.16,.29,.06,.06,.02,BK],[0,-.02,.29,.06,.06,.02,BK],
+   [0,-.28,0,.9,.14,.58,BK],[0,-.28,.3,.2,.14,.02,GD],[0,-.28,.31,.1,.07,.02,BK],
+   [0,-.48,0,.9,.1,.58,W],[0,.56,0,.52,.14,.42,W]];
+  S.H=skFace(SK,0xffffff,true).concat([[-.14,-.06,.236,.08,.06,.01,0xe08070],[.14,-.06,.236,.08,.06,.01,0xe08070],
+   [0,-.21,.2,.42,.26,.14,W],[0,-.36,.22,.3,.14,.12,W],[0,-.1,.255,.36,.07,.05,W],
+   [-.25,.02,-.02,.06,.3,.44,W],[.25,.02,-.02,.06,.3,.44,W],[0,0,-.24,.5,.34,.08,W]],skXHat());
+  S.Hm=null;S.V=null;
+  S.Pk=[[0,0,0,.5,.6,.3,0x8a5a32],[0,.34,0,.22,.12,.18,0x8a5a32],[0,.28,0,.26,.04,.22,GD],[-.12,.1,-.16,.14,.14,.02,0x6a4222]];
+  const ar=()=>[[0,-.1,0,.27,.28,.29,RD],[0,-.3,0,.23,.16,.25,RD],[0,-.5,0,.2,.3,.22,RD],[0,-.64,0,.24,.1,.26,W],[0,-.74,0,.2,.12,.22,BK]];
+  S.AL=ar();S.AR=ar();
+  const lg=()=>[[0,-.2,0,.3,.42,.32,RD],[0,-.31,0,.32,.06,.34,W],[0,-.38,0,.28,.14,.3,BK],[0,-.44,.05,.28,.12,.36,0x111111],[0,-.495,.05,.3,.03,.38,0x050505]];
+  S.LL=lg();S.LR=lg();break}
+ case 14:{const GR=0x2e8b3e,GR2=0x1f6a2e,RD=0xc4262e,W=0xf6f6f6,GD=0xe0b030,SK=0xf0c8a0,HR=0xc8741e;
+  S.B=[[0,0,0,.66,.9,.36,GR],[0,-.38,0,.74,.2,.42,GR],
+   [-.27,-.5,0,.18,.08,.44,RD],[-.09,-.5,0,.18,.08,.44,W],[.09,-.5,0,.18,.08,.44,RD],[.27,-.5,0,.18,.08,.44,W],
+   [0,-.16,0,.7,.1,.4,0x5a3418],[0,-.16,.205,.12,.1,.02,GD],
+   [0,.3,.19,.06,.06,.02,GD],[0,.12,.19,.06,.06,.02,GD],[0,.5,0,.5,.1,.34,RD],[0,.57,0,.2,.1,.2,SK]];
+  S.H=[[0,.04,0,.56,.54,.5,SK],[0,-.04,.265,.07,.08,.06,0xe0ae88],
+   [-.12,.06,.255,.1,.12,.02,0xffffff],[.12,.06,.255,.1,.12,.02,0xffffff],[-.12,.05,.266,.05,.08,.02,0x1a6a3a],[.12,.05,.266,.05,.08,.02,0x1a6a3a],
+   [-.12,.17,.255,.12,.03,.02,0x8a4a1a],[.12,.17,.255,.12,.03,.02,0x8a4a1a],
+   [0,-.14,.255,.16,.04,.02,0x8a3a3a],[-.09,-.12,.255,.04,.03,.02,0x8a3a3a],[.09,-.12,.255,.04,.03,.02,0x8a3a3a],
+   [-.2,-.06,.256,.08,.05,.01,0xe8907a],[.2,-.06,.256,.08,.05,.01,0xe8907a],
+   [-.31,.1,0,.08,.16,.18,SK],[.31,.1,0,.08,.16,.18,SK],[-.4,.18,0,.2,.06,.08,SK,0,0,-.5],[.4,.18,0,.2,.06,.08,SK,0,0,.5],
+   [0,.05,-.26,.58,.4,.06,HR],[0,.25,.25,.54,.08,.03,HR],
+   [0,.3,0,.6,.08,.54,RD],[0,.4,-.01,.5,.14,.46,GR],[0,.5,-.05,.38,.12,.36,GR],[0,.58,-.12,.26,.12,.24,GR],[0,.62,-.22,.18,.1,.16,GR],[0,.56,-.3,.14,.14,.14,GR],[0,.48,-.34,.12,.12,.12,GR],[0,.4,-.38,.1,.1,.1,GD]];
+  S.Hm=null;S.V=null;S.Pk=[[0,0,0,.36,.44,.14,0x8a5a32],[0,.14,-.08,.3,.1,.1,GR2],[0,-.1,-.075,.08,.1,.02,GD]];
+  const ar=()=>[[0,-.1,0,.22,.26,.24,GR],[0,-.3,0,.2,.16,.22,GR],[0,-.5,0,.18,.3,.2,GR],[0,-.64,0,.21,.08,.23,W],[0,-.72,0,.18,.12,.2,SK]];
+  S.AL=ar();S.AR=ar();
+  const lg=()=>[[0,-.07,0,.24,.1,.26,RD],[0,-.17,0,.24,.1,.26,W],[0,-.27,0,.24,.1,.26,RD],[0,-.37,0,.24,.1,.26,W],
+   [0,-.44,.06,.26,.1,.36,GR],[0,-.495,.06,.28,.03,.38,0x1a4a22],[0,-.43,.26,.12,.08,.14,GR],[0,-.37,.33,.08,.08,.08,GR],[0,-.3,.34,.1,.1,.1,GD]];
+  S.LL=lg();S.LR=lg();break}
  }
  return S}
+// modelos editáveis (editor de modelos): substitui partes de skins (sk) e infectados (zb)
+let MOV={sk:{},zb:{}};
+{const a=skSpec,b=zSpec;window.__ZMbase={sk:a,zb:b};
+ skSpec=function(i){const S=a(i),o=MOV.sk[i];if(o)for(const k in o)S[k]=o[k];return S};
+ zSpec=function(t){const S=b(t),o=MOV.zb[t];if(o)for(const k in o)S[k]=o[k];return S}}
 let SK_I=0,SKGOLDM=null,SKDIAM=null,skDT=0;
 const isDia=()=>!!save.diaOn;
 const skOwned=i=>i===0||(i===11?isDia():(save.sko||[]).includes(i));
@@ -3413,7 +3466,7 @@ function skDiaTick(dt){
   const f=Math.max(0,1-q.t/q.life);q.m.scale.setScalar(Math.max(.01,(f<.5?f*2:1)*(.7+.3*Math.sin(q.t*22))));if(q.t>=q.life){scene.remove(q.m);SKD.splice(k,1)}}}
 function skGoldMat(){if(SKGOLDM)return SKGOLDM;const f=[];for(let k=0;k<6;k++){const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,32);gr.addColorStop(0,'#fff6d8');gr.addColorStop(.5,'#d9b04a');gr.addColorStop(1,'#3a2808');g.fillStyle=gr;g.fillRect(0,0,32,32);f.push(c)}
  const t=new THREE.CubeTexture(f);t.needsUpdate=true;SKGOLDM=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.9,roughness:.28,envMap:t,emissive:0x4a3200,emissiveIntensity:.35});return SKGOLDM}
-function skApply(i){if(!skOwned(i)){i=0;if(save.skin)save.skin=0}SK_I=i;const S=skSpec(i),mt=S.gold?skGoldMat():S.dia?skDiaMat():VCM;
+function skApply(i,force){if(!force&&!skOwned(i)){i=0;if(save.skin)save.skin=0}SK_I=i;const S=skSpec(i),mt=S.gold?skGoldMat():S.dia?skDiaMat():VCM;
  const put=(m,L)=>{const o=m.geometry;m.geometry=mergeBoxes(L&&L.length?L:SKNIL);m.material=mt;if(o&&o.dispose)o.dispose()};
  put(body,S.B);put(head,S.H);put(helmet,S.Hm);put(pack,S.Pk);
  put(pl.legL.children[0],S.LL);put(pl.legR.children[0],S.LR);put(pl.armL.children[0],S.AL);put(pl.armR.children[0],S.AR);
@@ -3442,7 +3495,7 @@ function hWard(){hFace('ward');const draw=()=>{const L=SKINS.map((s,i)=>i).filte
   e.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{save.skin=+b.dataset.s;skApply(save.skin);persist();sfx(500,.15,'sine',.08,900);draw()})})};draw()}
 // ===== LOJA DE SKINS (aba SKINS da loja) =====
 const SK_PRICE={10:1000,8:1500,1:2000,3:2500,2:3500,9:4500,4:6000,6:8000,7:10000,5:15000};
-const SK_ICON={1:'🪖',2:'💣',3:'⚕️',4:'🥷',5:'🥇',6:'💜',7:'👽',8:'🏖️',9:'🧟',10:'🏠'};
+const SK_ICON={1:'🪖',2:'💣',3:'⚕️',4:'🥷',5:'🥇',6:'💜',7:'👽',8:'🏖️',9:'🧟',10:'🏠',12:'🎄',13:'🎅',14:'🧝'};
 window.__skShopFill=function(p){const msg=document.querySelector('#shopMsg');
  const draw=()=>{p.innerHTML='';
   Object.keys(SK_PRICE).map(Number).sort((a,b)=>SK_PRICE[a]-SK_PRICE[b]).forEach(k=>{const own=skOwned(k),eq=(save.skin||0)===k,b=document.createElement('button');
@@ -3452,6 +3505,12 @@ window.__skShopFill=function(p){const msg=document.querySelector('#shopMsg');
     if(own){save.skin=k;skApply(k);persist();msg.textContent='Skin '+SKINS[k].n+' equipada!';sfx(500,.15,'sine',.08,900);draw();return}
     if(save.coins<SK_PRICE[k]){msg.textContent='Moedas insuficientes!';sfx(150,.1,'square',.06,100);return}
     save.coins-=SK_PRICE[k];save.sko=(save.sko||[]).concat(k);save.skin=k;skApply(k);persist();updateXpHud();msg.textContent='Skin '+SKINS[k].n+' comprada e equipada!';sfx(700,.15,'sine',.08,1200);draw()};
+   p.appendChild(b)});
+  [12,13,14].forEach(k=>{const own=skOwned(k),eq=(save.skin||0)===k,b=document.createElement('button');
+   b.className='overlayBtn secondary';if(!own)b.style.cssText='opacity:.6;border-style:dashed';
+   b.textContent=SK_ICON[k]+' SKIN '+SKINS[k].n.toUpperCase()+' — '+(own?(eq?'EQUIPADA ✓':'DESBLOQUEADA • EQUIPAR'):'🔒 SÓ POR CÓDIGO');
+   b.onclick=()=>{if(!own){msg.textContent='Esta skin só é liberada com um código de resgate.';sfx(150,.1,'square',.06,100);return}
+    save.skin=k;skApply(k);persist();msg.textContent='Skin '+SKINS[k].n+' equipada!';sfx(500,.15,'sine',.08,900);draw()};
    p.appendChild(b)})};
  draw()};
 let slOn=false,slSaw=false,slT=0,hLast=performance.now();
@@ -4232,7 +4291,17 @@ function parkHost(k,tries){netLeave();PK.room=k;NET.park=true;NET.max=8;NET.host
  pr.on('connection',c=>{c.on('data',m=>netHostMsg(c,m));c.on('close',()=>netDrop(c));c.on('error',()=>netDrop(c))})}
 
 window.__ZM={save,persist:()=>persist(),updateXpHud:()=>updateXpHud(),updateSupplyHud:()=>updateSupplyHud(),show:t=>show(t),rareGrant:()=>rareGrant(),sfx:(...a)=>sfx(...a),chatBad:w=>chatBad(w),chatNorm:w=>chatNorm(w),chatFilter:t=>chatFilter(t),NET,addMed:n=>{medCount+=n},addAmmo:n=>{reserve+=n},grantW:()=>{const c=[];for(let i=3;i<8;i++)if(!save.w[i])c.push(i);if(!c.length)return -1;const n=c[Math.random()*c.length|0];save.w[n]=1;if(wSaveW)wSaveW[n]=1;persist();return n},wName:n=>(WEAPONS[n]||{}).n||'ARMA'};
-window.__ZM.X={mergeBoxes,VCM,VISM,skSpec,zSpec,shade,ACH,WEAPONS,wm:()=>waveMode,home:()=>inHome,VEHS,FU,infected,player,scene,terrH,burst:(p,c,n)=>burst(p,c,n),hurt:(t,a)=>hurtInfected(t,a),wi:()=>wi,curV:()=>curV,riding:()=>riding,inGame:()=>started&&!inLobby&&!inHome&&!gameOver&&!window.__PARK,bag:v=>{bagOpen=v;if(v){move={x:0,y:0};running=false;fireHeld=false}},heal:n=>{hp=Math.min(maxHp(),hp+n);hpEl.textContent=Math.ceil(hp)}};
+window.__ZM.skinList=()=>SKINS.map(s=>s.n);
+window.__ZM.setModels=function(m){MOV={sk:(m&&m.sk)||{},zb:(m&&m.zb)||{}};for(const t in ZC)delete ZC[t];try{if(window.__ZMpv!==undefined)skApply(window.__ZMpv,true);else skApply(save.skin||0)}catch(e){}};
+window.__ZM.previewSkin=function(i){window.__ZMpv=i;skApply(i,true)};
+window.__ZM.endPreview=function(){window.__ZMpv=undefined;skApply(save.skin||0)};
+window.__ZM.previewZ=function(tp){if(!ENEMY[tp]||window.__PARK||!started||inLobby||inHome)return false;
+ const x=player.position.x-Math.sin(yaw)*5,z=player.position.z-Math.cos(yaw)*5;delete ZC[tp];
+ if(window.__ZMpz){window.__ZMpz.dead=true;window.__ZMpz.g.visible=false}
+ makeInfected(x,z,tp);const zb=infected[infected.length-1];zb.stun=1e9;zb.atk=0;zb.maxHp=ENEMY[tp].hp;zb.hp=zb.maxHp;zb.g.scale.setScalar(ENEMY[tp].s);zb.barGroup.visible=true;
+ try{revive(zb);setBar(zb)}catch(e){}window.__ZMpz=zb;return true};
+window.__ZM.skGrant=function(i){i=+i;if(!Number.isInteger(i)||i<1||i>=SKINS.length||i===11)return null;save.sko=Array.isArray(save.sko)?save.sko:[];const had=save.sko.includes(i);if(!had)save.sko.push(i);persist();return{n:SKINS[i].n,had}};
+window.__ZM.X={PRICES,ENEMY,SK_PRICE,SKINS,mergeBoxes,VCM,VISM,skSpec,zSpec,shade,ACH,WEAPONS,wm:()=>waveMode,home:()=>inHome,VEHS,FU,infected,player,scene,terrH,burst:(p,c,n)=>burst(p,c,n),hurt:(t,a)=>hurtInfected(t,a),wi:()=>wi,curV:()=>curV,riding:()=>riding,inGame:()=>started&&!inLobby&&!inHome&&!gameOver&&!window.__PARK,bag:v=>{bagOpen=v;if(v){move={x:0,y:0};running=false;fireHeld=false}},heal:n=>{hp=Math.min(maxHp(),hp+n);hpEl.textContent=Math.ceil(hp)}};
 {const H=()=>window.__ZMh||{};
  const g=gainXp;gainXp=function(t){g.apply(this,arguments);try{H().kill&&H().kill(t)}catch(e){}};
  const b=streakBump;streakBump=function(){const r=b.apply(this,arguments);try{H().daily&&H().daily()}catch(e){}return r};
@@ -4376,7 +4445,7 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min(.05,(now-lastT)
   else if(act.length>=MAXA)cool=2;
   else{const ev=pickEv();if(ev)startEv(ev);cool=nextCool()}}}
 requestAnimationFrame(tick);
-window.__ZMevt={alive,endAll:()=>{endAll();clearMets()},catalog:EV.map(e=>({id:e.id,i:e.i,n:e.n,c:e.c})),manual:false,mq:false,force:false,test:()=>enterTest(),exit:()=>exitTest(),list:EV.map(e=>e.id),trigger:id=>{const ev=EV.find(e=>e.id===id);if(!ev)return false;startEv(ev);return true},snap,get active(){return act.map(c=>c.ev.id)}};
+window.__ZMevt={EVT:EV,alive,endAll:()=>{endAll();clearMets()},catalog:EV.map(e=>({id:e.id,i:e.i,n:e.n,c:e.c})),manual:false,mq:false,force:false,test:()=>{if(window.__ZMadm&&window.__ZMadm.has())enterTest()},exit:()=>exitTest(),list:EV.map(e=>e.id),trigger:id=>{const ev=EV.find(e=>e.id===id);if(!ev)return false;startEv(ev);return true},snap,get active(){return act.map(c=>c.ev.id)}};
 /* ponte do BOSS MUNDIAL: expõe só o necessário do closure para o bloco de rede */
 window.__ZMwb={dmg:null,
  get list(){return infected},get pos(){return player.position},
@@ -5418,7 +5487,7 @@ const ago=t=>{if(!t)return'—';const s=(Date.now()-t)/1000;return s<90?'agora':
 const pre=()=>J('admPre',['🔥 Evento começando! Entra no jogo!','❤️ Obrigado por jogar, galera!','⚠️ Servidor reiniciando em breve']);
 const WN=()=>{const z=window.__ZM,a=[];if(z)for(let i=0;i<60;i++){const n=z.wName(i);if(n!=='ARMA')a.push([i,n])}return a};
 let panel=null,tab='msg',scope='all',dur=8,smin=30,srw=true,cool=0,gTo='one',gIt='coins',gN=1000,gW=3,sel=null,q='',PL=[],plAt=0,txt='';
-let agK='m',agTi='',agTx='',agEv='',agMin=30,agRw=true,agAt=0,cdName='',cdC=1000,cdB=0,cdW=-1,cdMax=100,cdExp=0,cdList=null,cdUse={};
+let agK='m',agTi='',agTx='',agEv='',agMin=30,agRw=true,agAt=0,cdName='',cdC=1000,cdB=0,cdW=-1,cdS=0,cdMax=100,cdExp=0,cdList=null,cdUse={};
 const keyJwk=()=>{try{return JSON.parse(ls.get(KEYN)||'null')}catch(e){return null}};
 const $p=s=>panel.querySelector(s);
 function st(t,er){const s=panel&&panel.querySelector('#apSt');if(s){s.textContent=t;s.className='apSt'+(er?' er':'')}}
@@ -5475,7 +5544,7 @@ function giftHtml(){const me=scope==='me';
  else h+='<div class="apNum">'+(gIt==='coins'?[1000,5000,10000,50000]:[1,5,10,25]).map(n=>'<button data-n="'+n+'">'+(gIt==='coins'?fmt(n):n)+'</button>').join('')+'</div><input id="apNum" class="apIn" inputmode="numeric" placeholder="Outra quantidade" value="'+gN+'">';
  return h+'<button class="apBtn go" id="apGift">🎁 ENVIAR PRESENTE</button>'}
 function moreHtml(){const H=J('admHist',[]);
- return '<button class="apBtn'+(FLY.on?' go':'')+'" id="apFly">🕊 Modo voo: '+(FLY.on?'LIGADO':'desligado')+'</button><button class="apBtn'+(window.__mercForce?' go':'')+'" id="apMerc">🛒 Mercador: '+(window.__mercForce?'APARECENDO (tocar para esconder)':'oculto (tocar para chamar)')+'</button><div class="apH">Histórico (últimos envios)</div>'+(H.length?H.map(h=>'<div class="apHi"><small>'+ago(h.t)+'</small>'+esc(h.x)+'</div>').join(''):'<div class="apInfo">Nada enviado ainda.</div>')
+ return '<button class="apBtn'+(FLY.on?' go':'')+'" id="apFly">🕊 Modo voo: '+(FLY.on?'LIGADO':'desligado')+'</button><button class="apBtn'+(window.__mercForce?' go':'')+'" id="apMerc">🛒 Mercador: '+(window.__mercForce?'APARECENDO (tocar para esconder)':'oculto (tocar para chamar)')+'</button><button class="apBtn" id="apTest">🧪 Entrar no mapa de teste</button><button class="apBtn" id="apCont">📝 Editor de conteúdo</button><button class="apBtn" id="apModel">🧩 Editor de modelos</button><div class="apH">Histórico (últimos envios)</div>'+(H.length?H.map(h=>'<div class="apHi"><small>'+ago(h.t)+'</small>'+esc(h.x)+'</div>').join(''):'<div class="apInfo">Nada enviado ainda.</div>')
  +'<div class="apH">Atalhos</div><div class="apInfo" style="text-align:left">5 toques no canto superior esquerdo, ou Alt+Shift+A no PC.</div><button class="apBtn dim" id="apOut">🔑 Remover chave deste aparelho</button>'}
 function bMsg(){const tx=$p('#apTxt');
  tx.oninput=()=>{txt=tx.value;$p('#apN').textContent=txt.length+'/200';$p('#apPv').textContent=txt||'Pré-visualização da mensagem'};
@@ -5496,7 +5565,7 @@ function bGift(){bseg('apGT',v=>{gTo=v;render()});bseg('apGI',v=>{gIt=v;gN=v==='
  const nm=$p('#apNum');if(nm)nm.oninput=()=>{gN=Math.floor(+nm.value)||0};
  const w=$p('#apW');if(w){gW=+w.value;w.onchange=()=>{gW=+w.value}}
  $p('#apGift').onclick=sendGift}
-function bMore(){$p('#apFly').onclick=()=>{toggleFly();render()};$p('#apMerc').onclick=()=>{if(window.__mercAdm)window.__mercAdm(!window.__mercForce);render()};$p('#apOut').onclick=()=>{if(confirm('Remover a chave deste aparelho?')){ls.del(KEYN);fab();render()}}}
+function bMore(){$p('#apFly').onclick=()=>{toggleFly();render()};$p('#apMerc').onclick=()=>{if(window.__mercAdm)window.__mercAdm(!window.__mercForce);render()};$p('#apTest').onclick=()=>{closeL(panel);panel.classList.remove('fb');try{window.__ZMevt.test()}catch(e){}};$p('#apCont').onclick=()=>{closeL(panel);panel.classList.remove('fb');try{window.__ZMcontent.open()}catch(e){}};$p('#apModel').onclick=()=>{closeL(panel);panel.classList.remove('fb');try{window.__ZMmodelEd.open()}catch(e){}};$p('#apOut').onclick=()=>{if(confirm('Remover a chave deste aparelho?')){ls.del(KEYN);fab();render()}}}
 // ================= AGENDA: mensagens/eventos programados + contagem regressiva global =================
 const SU=DB+'/sched.json',GR=600000;
 const srv=()=>window.__srvNow?window.__srvNow():Date.now();
@@ -5584,28 +5653,30 @@ function bAgd(){bseg('agK',v=>{agK=v;render()});bseg('agMin',v=>{agMin=+v;render
 
 // ================= CÓDIGOS DE RESGATE (admin) =================
 const CU=DB+'/codes',UU=DB+'/codeUse';
-const codePl=m=>['C',m.code,m.c,m.b,m.w,m.max,m.exp,m.ts].join('|');
-function codHtml(){const wn=WN();
+const codePl=m=>['C',m.code,m.c,m.b,m.w,m.max,m.exp,m.ts].concat(m.s>0?[m.s]:[]).join('|');
+function codHtml(){const wn=WN(),sn=(window.__ZM&&window.__ZM.skinList)?window.__ZM.skinList():[];
  return '<div class="apInfo">Crie um código e divulgue. Cada jogador usa uma vez; o limite de usos vale para todos juntos.</div>'
  +'<div class="apH">Código</div><input id="cdName" class="apIn" maxlength="16" autocapitalize="characters" autocomplete="off" placeholder="NATAL26" value="'+esc(cdName)+'">'
  +'<div class="apH">Prêmio</div><div class="apRow"><div style="flex:1"><small style="color:#7fa3ba">💰 Dinheiro</small><input id="cdC" class="apIn" inputmode="numeric" value="'+cdC+'"></div><div style="flex:1"><small style="color:#7fa3ba">📦 Caixas</small><input id="cdB" class="apIn" inputmode="numeric" value="'+cdB+'"></div></div>'
  +'<small style="color:#7fa3ba">🔫 Arma</small><select id="cdW" class="apIn"><option value="-1">Nenhuma</option>'+wn.map(w=>'<option value="'+w[0]+'"'+(w[0]===cdW?' selected':'')+'>'+esc(w[1])+'</option>').join('')+'</select>'
+ +'<small style="color:#7fa3ba">🎽 Skin</small><select id="cdS" class="apIn"><option value="0">Nenhuma</option>'+sn.map((n,i)=>(i===0||i===11)?'':'<option value="'+i+'"'+(i===cdS?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>'
  +'<div class="apH">Limite de usos</div><input id="cdMax" class="apIn" inputmode="numeric" value="'+cdMax+'">'
  +'<div class="apH">Validade</div>'+seg('cdExp',[[0,'Sem'],[1,'1 h'],[24,'24 h'],[168,'7 dias']],cdExp)
  +'<button class="apBtn go" id="cdGo">🎟 CRIAR CÓDIGO</button><div class="apH">Códigos criados</div><div id="cdList"><div class="apInfo">Carregando...</div></div>'}
 async function createCode(){const code=nk(cdName);
  if(!/^[A-Z0-9]{3,16}$/.test(code))return st('Código: 3 a 16 letras ou números.',1);
- const c=Math.floor(+cdC)||0,b=Math.floor(+cdB)||0,w=Math.floor(+cdW),max=Math.floor(+cdMax);
+ const c=Math.floor(+cdC)||0,b=Math.floor(+cdB)||0,w=Math.floor(+cdW),sk=Math.floor(+cdS)||0,max=Math.floor(+cdMax);
  if(c<0||c>1e7)return st('Dinheiro: de 0 a $10.000.000.',1);
  if(b<0||b>99)return st('Caixas: de 0 a 99.',1);
  if(!(w>=-1&&w<60))return st('Arma inválida.',1);
- if(!(c>0||b>0||w>=0))return st('Escolha pelo menos um prêmio.',1);
+ if(!(sk===0||(sk>=1&&sk<64&&sk!==11)))return st('Skin inválida.',1);
+ if(!(c>0||b>0||w>=0||sk>0))return st('Escolha pelo menos um prêmio.',1);
  if(!(max>=1&&max<=100000))return st('Limite de usos: de 1 a 100000.',1);
  if(wait())return;
  try{const r=await fetch(CU+'/'+code+'.json',{cache:'no-store'});const ex=r.ok?await r.json():null;
   if(ex)return st('Esse código já existe. Apague-o antes ou use outro nome.',1);
   const ts=Math.floor(srv()),exp=cdExp?ts+cdExp*3600000:0;
-  await put(CU+'/'+code+'.json',{code,c,b,w,max,exp,ts},codePl);
+  const body={code,c,b,w,max,exp,ts};if(sk>0)body.s=sk;await put(CU+'/'+code+'.json',body,codePl);
   logH('🎟 '+code+' ('+max+' usos)');cdName='';render();st('✅ Código '+code+' criado!')}catch(e){fail(e)}}
 async function loadCodes(){try{const [a,b]=await Promise.all([fetch(CU+'.json',{cache:'no-store'}),fetch(UU+'.json',{cache:'no-store'})]);
   if(!a.ok)throw 0;const o=(await a.json())||{};cdUse=b.ok?((await b.json())||{}):{};const L=[];
@@ -5614,7 +5685,7 @@ async function loadCodes(){try{const [a,b]=await Promise.all([fetch(CU+'.json',{
 function rCod(){const L=panel&&panel.querySelector('#cdList');if(!L)return;
  if(cdList===null){L.innerHTML='<div class="apInfo">Não consegui carregar. Libere a leitura de codes e codeUse nas regras do Firebase.</div>';return}
  const now=srv(),arr=cdList.slice().sort((x,y)=>(y.ts||0)-(x.ts||0));
- L.innerHTML=arr.length?arr.map(c=>{const u=+cdUse[c.code]||0,ex=c.exp&&c.exp<now,pz=[c.c>0?fmt(c.c):'',c.b>0?c.b+' 📦':'',c.w>=0?'🔫 '+esc((WN().find(w=>w[0]===c.w)||[0,'arma'])[1]):''].filter(Boolean).join(' + ');
+ L.innerHTML=arr.length?arr.map(c=>{const u=+cdUse[c.code]||0,ex=c.exp&&c.exp<now,pz=[c.c>0?fmt(c.c):'',c.b>0?c.b+' 📦':'',c.w>=0?'🔫 '+esc((WN().find(w=>w[0]===c.w)||[0,'arma'])[1]):'',c.s>0?'🎽 '+esc(((window.__ZM&&window.__ZM.skinList?window.__ZM.skinList():[])[c.s])||'skin'):''].filter(Boolean).join(' + ');
   return '<div class="apHi"><button class="cdX" data-c="'+esc(c.code)+'">🗑</button><b>'+esc(c.code)+'</b> • '+u+'/'+c.max+(ex?' • ⌛ expirado':u>=c.max?' • esgotado':'')+'<br><small>'+pz+(c.exp&&!ex?' • até '+hhmm(c.exp):'')+'</small></div>'}).join(''):'<div class="apInfo">Nenhum código ainda.</div>';
  L.querySelectorAll('.cdX').forEach(b=>b.onclick=async()=>{const c=b.dataset.c;if(!confirm('Apagar o código '+c+'?'))return;if(wait())return;
   try{const d=u=>fetch(u,{method:'DELETE'});const r=await d(CU+'/'+c+'.json');if(!r.ok)throw new Error('HTTP '+r.status);d(UU+'/'+c+'.json').catch(()=>{});d(DB+'/codeClaims/'+c+'.json').catch(()=>{});
@@ -5622,7 +5693,7 @@ function rCod(){const L=panel&&panel.querySelector('#cdList');if(!L)return;
 function bCod(){const g=id=>$p('#'+id);
  g('cdName').oninput=e=>{cdName=nk(e.target.value).slice(0,16);e.target.value=cdName};
  g('cdC').oninput=e=>{cdC=Math.floor(+e.target.value)||0};g('cdB').oninput=e=>{cdB=Math.floor(+e.target.value)||0};
- g('cdMax').oninput=e=>{cdMax=Math.floor(+e.target.value)||0};g('cdW').onchange=e=>{cdW=+e.target.value};
+ g('cdMax').oninput=e=>{cdMax=Math.floor(+e.target.value)||0};g('cdW').onchange=e=>{cdW=+e.target.value};g('cdS').onchange=e=>{cdS=+e.target.value};
  bseg('cdExp',v=>{cdExp=+v;render()});g('cdGo').onclick=createCode;loadCodes()}
 
 // ================= BOSS MUNDIAL (admin) =================
@@ -5886,13 +5957,14 @@ function popup(draw){let el=null;const o={
 
 // ======================= CÓDIGOS DE RESGATE =======================
 const CU=DB+'/codes/',UU=DB+'/codeUse/',CL=DB+'/codeClaims/';
-const codePl=m=>['C',m.code,m.c,m.b,m.w,m.max,m.exp,m.ts].join('|');
+const codePl=m=>['C',m.code,m.c,m.b,m.w,m.max,m.exp,m.ts].concat(m.s>0?[m.s]:[]).join('|');
 let rdBusy=false,rdTxt='';
 function rdMsg(P,t,er){const m=P.el&&P.el.querySelector('#rdM');if(m){m.textContent=t;m.className='zmMsg'+(er?' er':'')}}
-function grant(c,b,w){const Z=Zm(),s=Z.save,parts=[];
+function grant(c,b,w,sk){const Z=Zm(),s=Z.save,parts=[];
  if(c>0){s.coins=(+s.coins||0)+c;parts.push('💰 '+fmt(c))}
  if(b>0&&window.__ZMbox){window.__ZMbox.add(b);parts.push('📦 '+b+' caixa'+(b>1?'s':''))}
  if(w>=0){const nm=Z.wName(w);if(nm!=='ARMA'){if(!Array.isArray(s.w))s.w=[1,0,0];s.w[w]=1;parts.push('🔫 '+nm)}}
+ if(sk>0&&Z.skGrant){const r=Z.skGrant(sk);if(r)parts.push('🎽 Skin '+r.n+(r.had?' (você já tinha)':''))}
  Z.persist();try{Z.updateXpHud()}catch(e){}return parts}
 async function redeem(P,raw){if(rdBusy)return;const Z=Zm(),s=Z&&Z.save;if(!s)return;
  const code=norm(raw);
@@ -5904,8 +5976,8 @@ async function redeem(P,raw){if(rdBusy)return;const Z=Zm(),s=Z&&Z.save;if(!s)ret
  try{
   let d;try{const r=await fetch(CU+code+'.json',{cache:'no-store'});if(!r.ok)throw 0;d=await r.json()}catch(e){return rdMsg(P,'Sem conexão com o servidor.',1)}
   if(!d||typeof d!=='object')return rdMsg(P,'Código não encontrado.',1);
-  const c=d.c,b=d.b,w=d.w,max=d.max,exp=d.exp,ts=d.ts,I=Number.isInteger;
-  if(d.code!==code||!I(c)||c<0||c>1e7||!I(b)||b<0||b>99||!I(w)||w<-1||w>=60||!I(max)||max<1||max>1e5||!I(exp)||exp<0||!I(ts)||ts<=0||!(c>0||b>0||w>=0)||!await verify(d,codePl))return rdMsg(P,'Código não encontrado.',1);
+  const c=d.c,b=d.b,w=d.w,max=d.max,exp=d.exp,ts=d.ts,I=Number.isInteger,sk=d.s===undefined?0:d.s;
+  if(d.code!==code||!I(c)||c<0||c>1e7||!I(b)||b<0||b>99||!I(w)||w<-1||w>=60||!I(max)||max<1||max>1e5||!I(exp)||exp<0||!I(ts)||ts<=0||!I(sk)||sk<0||sk>=64||sk===11||!(c>0||b>0||w>=0||sk>0)||!await verify(d,codePl))return rdMsg(P,'Código não encontrado.',1);
   if(exp&&srv()>exp)return rdMsg(P,'Este código expirou.',1);
   try{const cr=await fetch(CL+code+'/'+k+'.json',{cache:'no-store'});if(cr.ok&&await cr.json()){s.codesUsed.push(code);Z.persist();return rdMsg(P,'Você já usou este código.',1)}}catch(e){return rdMsg(P,'Sem conexão com o servidor.',1)}
   // contador atômico no servidor: garante o limite de usos mesmo com vários jogadores ao mesmo tempo
@@ -5917,15 +5989,135 @@ async function redeem(P,raw){if(rdBusy)return;const Z=Zm(),s=Z&&Z.save;if(!s)ret
   s.codesUsed.push(code);if(s.codesUsed.length>80)s.codesUsed.shift();        // marca ANTES de entregar
   Z.persist();
   fetch(CL+code+'/'+k+'.json',{method:'PUT',body:JSON.stringify({t:{'.sv':'timestamp'}})}).catch(()=>{});
-  const parts=grant(c,b,w);rdTxt='';
+  const parts=grant(c,b,w,sk);rdTxt='';
   const inp=P.el.querySelector('#rdIn');if(inp)inp.value='';
-  rdMsg(P,'🎉 Código '+code+' resgatado! Você ganhou: '+parts.join(' + '));toast('🎟 Código resgatado: '+parts.join(' + '));snd()
+  rdMsg(P,'🎉 Código '+code+' resgatado! Você ganhou: '+parts.join(' + ')+(sk>0?'. Equipe a skin na LOJA (aba SKINS).':''));toast('🎟 Código resgatado: '+parts.join(' + '));snd()
  }catch(e){rdMsg(P,'Algo deu errado. Tente de novo.',1)}finally{rdBusy=false;const b2=P.el&&P.el.querySelector('#rdGo');if(b2)b2.disabled=false}}
 const RD=popup((el,P)=>{
  el.innerHTML='<div class="zmC"><div class="zmH"><span>🎟 CÓDIGO</span><button class="zmX" id="rdX">✕</button></div><div class="zmInfo">Digite um código de resgate para ganhar prêmios. Cada código só pode ser usado uma vez por jogador e tem número limitado de usos.</div><input class="zmIn" id="rdIn" maxlength="16" autocomplete="off" autocapitalize="characters" placeholder="NATAL26" value="'+esc(rdTxt)+'"><button class="zmGo" id="rdGo">RESGATAR</button><div class="zmMsg" id="rdM"></div></div>';
  const i=el.querySelector('#rdIn');i.oninput=()=>{rdTxt=norm(i.value).slice(0,16);i.value=rdTxt};
  i.onkeydown=e=>{if(e.key==='Enter')redeem(P,i.value)};
  el.querySelector('#rdX').onclick=()=>P.close();el.querySelector('#rdGo').onclick=()=>redeem(P,i.value)});
+
+// ======================= EDITOR DE CONTEÚDO (armas, inimigos, skins) =======================
+const cX=n=>{const X=Zm()&&Zm().X;return X&&X[n]};
+const CN={walker:'Infectado comum',runner:'Corredor',tank:'Tanque',boss:'Chefão',spitter:'Cuspidor',bomber:'Bombardeiro',frost:'Gelado',ghost:'Fantasma',healer:'Curandeiro',leaper:'Saltador',armored:'Blindado',swarm:'Enxame',shock:'Choque',screamer:'Gritador',mind:'Mental'};
+const cNm=v=>typeof v==='string'&&/^[\p{L}\p{N} ._-]{1,16}$/u.test(v.trim());
+const CC={
+ w:{t:'🔫 Armas',F:[['dmg','Dano',0,1e5],['cd','Intervalo entre tiros (s)',.02,10],['mag','Pente (munição)',1,500],['range','Alcance',1,100]],
+  keys:()=>{const W=cX('WEAPONS');return W?W.map((w,i)=>String(i)):null},lbl:k=>cX('WEAPONS')[k].n,
+  read:k=>{const w=cX('WEAPONS')[k];return{dmg:w.dmg,cd:w.cd,mag:w.mag,range:w.range}},write:(k,v)=>Object.assign(cX('WEAPONS')[k],v),
+  skip:(b,f)=>(f==='mag'&&!b.mag)||(f==='range'&&!b.range)},
+ e:{t:'🧟 Inimigos',F:[['hp','Vida',1,1e6],['sp','Velocidade',.1,10],['dmg','Dano',0,1000],['s','Tamanho',.3,4]],
+  keys:()=>{const E=cX('ENEMY');return E?Object.keys(E):null},lbl:k=>CN[k]||k,
+  read:k=>{const e=cX('ENEMY')[k];return{hp:e.hp,sp:e.sp,dmg:e.dmg,s:e.s}},write:(k,v)=>Object.assign(cX('ENEMY')[k],v),
+  skip:(b,f)=>f==='dmg'&&!b.dmg},
+ k:{t:'🎽 Skins',F:[['p','Preço ($)',100,1e7],['n','Nome',0,16,1]],
+  keys:()=>{const P=cX('SK_PRICE');return P?Object.keys(P):null},lbl:k=>cX('SKINS')[k].n,
+  read:k=>({p:cX('SK_PRICE')[k],n:cX('SKINS')[k].n}),write:(k,v)=>{if(v.p!==undefined)cX('SK_PRICE')[k]=v.p;if(v.n!==undefined)cX('SKINS')[k].n=v.n},
+  skip:()=>false},
+ s:{t:'🛒 Loja',F:[['p','Preço ($)',1,1e7]],
+  keys:()=>{const P=cX('PRICES'),V=cX('VEHS');return P&&V?Object.keys(P).map(k=>'p:'+k).concat(Object.keys(V).map(k=>'v:'+k)):null},
+  lbl:k=>k[0]==='p'?(CS[k.slice(2)]||k):(cX('VEHS')[k.slice(2)].n||k),
+  read:k=>({p:k[0]==='p'?cX('PRICES')[k.slice(2)]:cX('VEHS')[k.slice(2)].price}),
+  write:(k,v)=>{if(v.p===undefined)return;if(k[0]==='p')cX('PRICES')[k.slice(2)]=v.p;else cX('VEHS')[k.slice(2)].price=v.p},
+  skip:()=>false},
+ v:{t:'🎪 Eventos',F:[['dur','Duração (s)',5,3600],['w','Chance (peso)',.1,20]],
+  keys:()=>{const E=window.__ZMevt&&window.__ZMevt.EVT;return E?E.map(e=>e.id):null},lbl:k=>{const e=window.__ZMevt.EVT.find(x=>x.id===k);return e.i+' '+e.n},
+  read:k=>{const e=window.__ZMevt.EVT.find(x=>x.id===k);return{dur:e.dur,w:e.w}},
+  write:(k,v)=>{const e=window.__ZMevt.EVT.find(x=>x.id===k);for(const f of['dur','w'])if(v[f]!==undefined)e[f]=v[f]},
+  skip:(b,f)=>typeof b[f]!=='number'}};
+const CS={med:'Kit médico',ammo:'+24 munições',bat:'Pilha da lanterna',dmg:'Upgrade de dano (preço inicial)',rifle:'Rifle de pulso',shot:'Escopeta iônica',cosmic:'Arma cósmica',katana:'Katana flamejante',chain:'Chicote de corrente'};
+function cLab(){const M={med:'buyMed',ammo:'buyAmmo',bat:'buyBat',rifle:'buyRifle',shot:'buyShot',cosmic:'buyCosmic',katana:'buyKatana',chain:'buyChain'},P=cX('PRICES');
+ if(!P)return;for(const k in M){const el=document.getElementById(M[k]);if(el&&/\$\d/.test(el.textContent))el.textContent=el.textContent.replace(/\$\d+/,()=>'$'+P[k])}}
+const cEmpty=()=>({w:{},e:{},k:{},s:{},v:{},m:{sk:{},zb:{}}});
+let cInit=false,CB=null,COV=cEmpty(),cCat='w',cSel={w:'0',e:'walker',k:'10',s:'p:med',v:'met'},cMsg='',cDr=cEmpty();
+function cBase(){if(CB)return true;if(!cX('WEAPONS')||!cX('ENEMY')||!cX('SK_PRICE')||!cX('SKINS')||!cX('PRICES')||!cX('VEHS')||!(window.__ZMevt&&window.__ZMevt.EVT))return false;
+ const b={};for(const c in CC){b[c]={};for(const k of CC[c].keys())b[c][k]=Object.assign({},CC[c].read(k))}b.lb={};for(const c in CC){b.lb[c]={};for(const k of CC[c].keys())b.lb[c][k]=CC[c].lbl(k)}CB=b;return true}
+const cOk=(c,key,f,v)=>{const F=CC[c].F.find(x=>x[0]===f),b=CB&&CB[c][key];if(!F||!b||typeof b[f]!=='string'&&typeof b[f]!=='number'||CC[c].skip(b,f))return false;
+ if(F[4])return typeof b[f]==='string'&&cNm(v);return typeof v==='number'&&Number.isFinite(v)&&v>=F[2]&&v<=F[3]};
+function cClean(o){const r=cEmpty();if(!o||typeof o!=='object'||!cBase())return r;
+ for(const c in CC){const oc=o[c];if(!oc||typeof oc!=='object')continue;
+  for(const key of Object.keys(oc)){if(!CB[c][key])continue;const e=oc[key],t={};if(e&&typeof e==='object')for(const F of CC[c].F){const f=F[0];let v=e[f];if(v===undefined)continue;v=F[4]?String(v).trim():+v;if(cOk(c,key,f,v)&&v!==CB[c][key][f])t[f]=v}
+   if(Object.keys(t).length)r[c][key]=t}}r.m=mClean(o.m);return r}
+function cApply(o){if(!cBase())return;for(const c in CC)for(const k of CC[c].keys())CC[c].write(k,Object.assign({},CB[c][k],(o[c]&&o[c][k])||{}));COV=o;cLab();setTimeout(cLab,2500);try{Zm().setModels(o.m)}catch(e){}}
+const cPl=m=>['W',m.ts,m.d].join('|');
+async function cLoad(){try{if(!cBase())return;const r=await fetch(DB+'/content/cur.json',{cache:'no-store'});if(!r.ok)return;const m=await r.json();
+ if(!m||typeof m.d!=='string'||m.d.length>400000||!Number.isInteger(m.ts)||!await verify(m,cPl))return;cApply(cClean(JSON.parse(m.d)))}catch(e){}}
+{let n=0;const t=setInterval(()=>{if(cBase()){clearInterval(t);cLoad()}else if(++n>60)clearInterval(t)},1000)}
+function cRead(el){const c=cCat,key=cSel[c],t={};el.querySelectorAll('[data-k]').forEach(i=>{if(i.disabled)return;const f=i.dataset.k,F=CC[c].F.find(x=>x[0]===f),v=F[4]?String(i.value).trim():parseFloat(String(i.value).replace(',','.'));
+  if(cOk(c,key,f,v)&&v!==CB[c][key][f])t[f]=v});
+ if(Object.keys(t).length)cDr[c][key]=t;else delete cDr[c][key]}
+async function cPub(el,P){cRead(el);const o=cClean(cDr),d=JSON.stringify(o),ts=Math.floor(srv()),sg=await adminSig(cPl({ts,d}));
+ if(!sg){cMsg='Este aparelho não tem a chave de adm.';return P.open()}
+ try{const r=await fetch(DB+'/content/cur.json',{method:'PUT',body:JSON.stringify({ts,d,sig:sg})});if(!r.ok)throw new Error('HTTP '+r.status);cApply(o);cMsg='✅ Publicado! Vale para todos na próxima vez que abrirem o jogo.'}
+ catch(e){cMsg='❌ Falhou ('+(e.message||e)+'). Crie a regra do caminho content no Firebase.'}P.open()}
+const CP=popup((el,P)=>{const c=cCat,C=CC[c],key=cSel[c],B=CB[c][key],e=cDr[c][key]||{},L=CB.lb[c];
+ el.innerHTML='<div class="zmC"><div class="zmH"><span>📝 EDITOR DE CONTEÚDO</span><button class="zmX" id="ctX">✕</button></div><div class="zmInfo">Mude armas, inimigos, skins, preços da loja e eventos. PUBLICAR vale para todos na próxima vez que abrirem o jogo.</div>'
+ +'<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">'+Object.keys(CC).map(x=>'<button class="zmGo" data-c="'+x+'" style="flex:1 1 30%;padding:8px 2px;font-size:12px;'+(x===c?'':'opacity:.55')+'">'+CC[x].t+'</button>').join('')+'</div>'
+ +'<select class="zmIn" id="ctW">'+Object.keys(CB[c]).map(k=>'<option value="'+k+'"'+(k===key?' selected':'')+'>'+(cDr[c][k]?'✏ ':'')+esc(L[k])+'</option>').join('')+'</select>'
+ +C.F.map(F=>{const f=F[0],no=C.skip(B,f)||(typeof B[f]==='number'&&B[f]===0&&f!=='dmg'&&f!=='p');
+  return '<div style="margin-top:8px"><small>'+F[1]+' • original '+esc(B[f])+'</small><input class="zmIn" data-k="'+f+'" '+(F[4]?'maxlength="16"':'inputmode="decimal"')+' '+(no?'disabled placeholder="não se aplica"':'value="'+esc(e[f]!==undefined?e[f]:B[f])+'"')+'></div>'}).join('')
+ +'<button class="zmGo" id="ctPub" style="margin-top:12px">📤 PUBLICAR PARA TODOS</button><button class="zmGo" id="ctLoc" style="margin-top:6px;opacity:.85">▶ Testar só neste aparelho</button><button class="zmGo" id="ctRst" style="margin-top:6px;opacity:.7">↺ Restaurar este item</button><div class="zmMsg" id="ctM">'+esc(cMsg)+'</div></div>';
+ el.querySelector('#ctX').onclick=()=>P.close();
+ el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cRead(el);cCat=b.dataset.c;cMsg='';P.open()});
+ el.querySelector('#ctW').onchange=ev=>{cRead(el);cSel[c]=ev.target.value;cMsg='';P.open()};
+ el.querySelector('#ctPub').onclick=()=>cPub(el,P);
+ el.querySelector('#ctLoc').onclick=()=>{cRead(el);cApply(cClean(cDr));cMsg='▶ Aplicado só neste aparelho (não foi publicado).';P.open()};
+ el.querySelector('#ctRst').onclick=()=>{delete cDr[c][key];cMsg='Valores originais restaurados. Publique para valer para todos.';P.open()}});
+window.__ZMcontent={open:()=>{if(!(window.__ZMadm&&window.__ZMadm.has())||!cBase())return;if(!cInit){cDr=cClean(COV);cInit=true}cMsg='';CP.open()}};
+
+
+// ---------- EDITOR DE MODELOS (skins e infectados) ----------
+const MP={sk:['B','H','Hm','Pk','AL','AR','LL','LR','V'],zb:['B','G','AL','AR','LL','LR','hat']};
+const MPN={sk:{B:'Corpo',H:'Cabeça',Hm:'Capacete',Pk:'Mochila',AL:'Braço E',AR:'Braço D',LL:'Perna E',LR:'Perna D',V:'Viseira'},zb:{B:'Corpo',G:'Extras',AL:'Braço E',AR:'Braço D',LL:'Perna E',LR:'Perna D',hat:'Chapéu'}};
+function mBox(b){if(!Array.isArray(b)||b.length<7||b.length>10)return null;const r=[];
+ for(let i=0;i<b.length;i++){const v=+b[i];if(!Number.isFinite(v))return null;
+  const ok=i===6?(Number.isInteger(v)&&v>=0&&v<=0xffffff):i<3?Math.abs(v)<=8:i<6?(v>=.005&&v<=6):Math.abs(v)<=7;if(!ok)return null;r.push(v)}return r}
+function mClean(m){const r={sk:{},zb:{}};if(!m||typeof m!=='object')return r;const E=cX('ENEMY');
+ for(const kd of['sk','zb']){const o=m[kd];if(!o||typeof o!=='object')continue;
+  for(const id of Object.keys(o)){if(kd==='sk'?!(Number.isInteger(+id)&&+id>=1&&+id<64):!(E&&E[id]))continue;const e=o[id],t={};if(!e||typeof e!=='object')continue;
+   for(const pk of MP[kd]){const L=e[pk];if(!Array.isArray(L)||L.length>150)continue;const q=[];let ok=true;for(const b of L){const c=mBox(b);if(!c){ok=false;break}q.push(c)}if(!ok||(pk==='B'&&!q.length))continue;t[pk]=q}
+   if(Object.keys(t).length)r[kd][id]=t}}return r}
+let mK='sk',mId='1',mP='B',mS=0,mHi=true,mEl=null,mMsg='';
+const mIds=()=>mK==='sk'?cX('SKINS').map((x,i)=>String(i)).slice(1):Object.keys(cX('ENEMY'));
+const mName=id=>mK==='sk'?cX('SKINS')[id].n:(CN[id]||id);
+function mList(){const o=cDr.m[mK][mId];if(o&&o[mP])return o[mP];const X=Zm().X,S=(mK==='sk'?X.skSpec(+mId):X.zSpec(mId))||{},L=S[mP]||[];return L.map(b=>b.slice(0,10).map((v,i)=>i===6?v:Math.round(v*1000)/1000))}
+function mSet(L){const o=cDr.m[mK][mId]=cDr.m[mK][mId]||{};o[mP]=L;mLive()}
+function mLive(){const pm=JSON.parse(JSON.stringify(cDr.m));if(mHi){const o=pm[mK][mId],q=o&&o[mP]&&o[mP][mS];if(q)q[6]=0xff00ff}
+ try{Zm().setModels(mClean(pm));if(mK==='sk')Zm().previewSkin(+mId)}catch(e){}}
+async function mPub(){const o=cClean(cDr),d=JSON.stringify(o),ts=Math.floor(srv()),sg=await adminSig(cPl({ts,d}));
+ if(!sg){mMsg='Este aparelho não tem a chave de adm.';return mRender()}
+ try{const r=await fetch(DB+'/content/cur.json',{method:'PUT',body:JSON.stringify({ts,d,sig:sg})});if(!r.ok)throw new Error('HTTP '+r.status);cApply(o);mMsg='✅ Publicado! Vale para todos na próxima vez que abrirem o jogo.'}
+ catch(e){mMsg='❌ Falhou ('+(e.message||e)+'). Confira a regra do caminho content no Firebase.'}mLive();mRender()}
+function mRender(){if(!mEl){mEl=document.createElement('div');mEl.style.cssText='position:fixed;left:0;right:0;bottom:0;height:56vh;z-index:2147483000;background:#0b1117f2;color:#e8eef3;font:13px Arial,sans-serif;overflow:auto;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));border-top:2px solid #4a90d9;box-sizing:border-box';document.body.appendChild(mEl)}
+ mEl.style.display='block';if(!mIds().includes(mId))mId=mIds()[0];
+ const L=mList(),b=L[mS]||null,hx=c=>'#'+(c>>>0).toString(16).padStart(6,'0'),
+  sel=(id,opts,cur)=>'<select id="'+id+'" style="flex:1;min-width:0;padding:6px;border-radius:6px;background:#16212b;color:#fff;border:1px solid #345">'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(String(o[0])===String(cur)?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>',
+  bt=(id,t,st)=>'<button id="'+id+'" style="padding:8px 10px;border-radius:8px;border:1px solid #456;background:#1d2b38;color:#fff;font-size:13px;'+(st||'')+'">'+t+'</button>',
+  FL=['X','Y','Z','Larg','Alt','Prof','RotX','RotY','RotZ'],ed=cDr.m[mK][mId]||{};
+ mEl.innerHTML='<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><b style="white-space:nowrap">🧩 MODELOS</b>'+sel('mk',[['sk','Skins'],['zb','Infectados']],mK)+sel('mi',mIds().map(i=>[i,(ed&&0,mName(i))]),mId)+sel('mp',MP[mK].map(k=>[k,MPN[mK][k]]),mP)+'<button id="mx" style="padding:6px 10px;border-radius:8px;border:1px solid #654;background:#3a1d1d;color:#fff">✕</button></div>'
+ +'<div style="display:flex;gap:5px;overflow-x:auto;padding-bottom:6px">'+L.map((q,i)=>'<button data-i="'+i+'" style="flex:none;padding:6px 8px;border-radius:8px;border:2px solid '+(i===mS?'#ffd54a':'#345')+';background:#16212b;color:#fff"><span style="display:inline-block;width:10px;height:10px;background:'+hx(q[6])+';border:1px solid #fff8;margin-right:4px"></span>'+(i+1)+'</button>').join('')+bt('ma','＋','flex:none')+'</div>'
+ +(b?'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">'+FL.map((n,i)=>'<label style="font-size:11px;color:#9fb4c4">'+n+'<input data-f="'+i+'" type="number" step="'+(i>5?'0.1':'0.05')+'" inputmode="decimal" value="'+(b[i]!==undefined?b[i]:0)+'" style="width:100%;box-sizing:border-box;padding:6px;border-radius:6px;background:#16212b;color:#fff;border:1px solid #345"></label>').join('')
+  +'<label style="font-size:11px;color:#9fb4c4;grid-column:span 3">Cor<input id="mc" type="color" value="'+hx(b[6])+'" style="width:100%;height:34px;border:1px solid #345;background:#16212b"></label></div>'
+  +'<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'+bt('md','⧉ Duplicar')+bt('mr','🗑 Apagar')+bt('mh',mHi?'💡 Destaque: ligado':'💡 Destaque: desligado')+'</div>':'<div style="padding:10px;color:#9fb4c4">Esta parte não tem caixas. Toque em ＋ para criar.</div>')
+ +'<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'+bt('mv',mK==='sk'?'👁 Vestir (só preview)':'👁 Chamar infectado')+bt('mz','↺ Restaurar parte')+bt('mu','📤 Publicar para todos','background:#1c6b3a')+'</div><div style="margin-top:8px;color:#ffd54a">'+esc(mMsg)+'</div>';
+ const g=id=>mEl.querySelector('#'+id);
+ g('mx').onclick=()=>{mEl.style.display='none';try{Zm().endPreview();cApply(COV)}catch(e){}};
+ g('mk').onchange=e=>{mK=e.target.value;mId=mIds()[0];mP='B';mS=0;mMsg='';mLive();mRender()};
+ g('mi').onchange=e=>{mId=e.target.value;mP='B';mS=0;mMsg='';mLive();mRender()};
+ g('mp').onchange=e=>{mP=e.target.value;mS=0;mMsg='';mLive();mRender()};
+ mEl.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>{mS=+x.dataset.i;mLive();mRender()});
+ g('ma').onclick=()=>{const N=mList().map(q=>q.slice());N.push([0,0,0,.2,.2,.2,0xcccccc]);mS=N.length-1;mSet(N);mRender()};
+ if(b){mEl.querySelectorAll('[data-f]').forEach(x=>x.oninput=()=>{const v=parseFloat(x.value);if(!Number.isFinite(v))return;const N=mList().map(q=>q.slice()),i=+x.dataset.f;while(N[mS].length<=i)N[mS].push(0);N[mS][i]=Math.round(v*1000)/1000;mSet(N)});
+  g('mc').oninput=e=>{const N=mList().map(q=>q.slice());N[mS][6]=parseInt(e.target.value.slice(1),16)||0;mSet(N)};
+  g('md').onclick=()=>{const N=mList().map(q=>q.slice()),c=N[mS].slice();c[0]+=.1;N.splice(mS+1,0,c);mS++;mSet(N);mRender()};
+  g('mr').onclick=()=>{const N=mList().map(q=>q.slice());if(mP==='B'&&N.length===1){mMsg='O corpo precisa ter ao menos 1 caixa.';return mRender()}N.splice(mS,1);mS=Math.max(0,Math.min(mS,N.length-1));mSet(N);mRender()};
+  g('mh').onclick=()=>{mHi=!mHi;mLive();mRender()}}
+ g('mv').onclick=()=>{mLive();if(mK==='sk'){Zm().previewSkin(+mId);mMsg='Skin vestida só para visualizar (olhe seu personagem).'}else mMsg=Zm().previewZ(mId)?'Infectado chamado à sua frente (parado). Use no mapa de teste.':'Entre numa partida (não vale no lobby/casa/parque).';mRender()};
+ g('mz').onclick=()=>{const o=cDr.m[mK][mId];if(o){delete o[mP];if(!Object.keys(o).length)delete cDr.m[mK][mId]}mS=0;mMsg='Parte restaurada. Publique para valer para todos.';mLive();mRender()};
+ g('mu').onclick=mPub}
+window.__ZMmodelEd={open:()=>{if(!(window.__ZMadm&&window.__ZMadm.has())||!cBase())return;if(!cInit){cDr=cClean(COV);cInit=true}mMsg='';mS=0;mLive();mRender()}};
 
 // ======================= RANKING GLOBAL =======================
 const RK=DB+'/rank';
